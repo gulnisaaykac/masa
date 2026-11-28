@@ -1,6 +1,7 @@
 
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Masa.Api.Packs;
 using Microsoft.Extensions.Configuration;
 
@@ -12,71 +13,43 @@ public class GeminiEmbeddingServiceTests
     public async Task Document_embedding_returns_vector()
     {
         var handler = new FakeHttpHandler(
-            """
-            {
-                "embedding": {
-                    "values": [0.1, 0.2, 0.3]
-                }
-            }
-            """);
+            CreateResponse(CreateVector(0.1f, 0.2f, 0.3f)));
 
-        using var http = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://generativelanguage.googleapis.com/")
-        };
-
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Llm:ApiKey"] = "test-api-key"
-            })
-            .Build();
-
-        var service = new GeminiEmbeddingService(http, configuration);
+        using var http = CreateHttpClient(handler);
+        var service = new GeminiEmbeddingService(
+            http,
+            CreateConfiguration());
 
         var result = await service.EmbedDocumentAsync(
             "RAG is a retrieval system.",
             CancellationToken.None);
 
-        Assert.Equal(3, result.Length);
+        Assert.Equal(768, result.Length);
         Assert.Equal(0.1f, result[0], 5);
         Assert.Equal(0.2f, result[1], 5);
         Assert.Equal(0.3f, result[2], 5);
+
+        Assert.Contains("RETRIEVAL_DOCUMENT", handler.RequestBody);
+        Assert.Contains("batchEmbedContents", handler.RequestUrl);
     }
 
     [Fact]
     public async Task Query_embedding_sends_retrieval_query_task_type()
     {
         var handler = new FakeHttpHandler(
-            """
-            {
-                "embedding": {
-                    "values": [0.5, 0.6]
-                }
-            }
-            """);
+            CreateResponse(CreateVector(0.5f, 0.6f)));
 
-        using var http = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("https://generativelanguage.googleapis.com/")
-        };
+        using var http = CreateHttpClient(handler);
+        var service = new GeminiEmbeddingService(
+            http,
+            CreateConfiguration());
 
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Llm:ApiKey"] = "test-api-key"
-            })
-            .Build();
-
-        var service = new GeminiEmbeddingService(http, configuration);
-
-        await service.EmbedQueryAsync(
+        var result = await service.EmbedQueryAsync(
             "What is RAG?",
             CancellationToken.None);
 
-        Assert.Contains(
-            "RETRIEVAL_QUERY",
-            handler.RequestBody);
+        Assert.Equal(768, result.Length);
+        Assert.Contains("RETRIEVAL_QUERY", handler.RequestBody);
     }
 
     [Fact]
@@ -84,16 +57,10 @@ public class GeminiEmbeddingServiceTests
     {
         var handler = new FakeHttpHandler("{}");
 
-        using var http = new HttpClient(handler);
-
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Llm:ApiKey"] = "test-api-key"
-            })
-            .Build();
-
-        var service = new GeminiEmbeddingService(http, configuration);
+        using var http = CreateHttpClient(handler);
+        var service = new GeminiEmbeddingService(
+            http,
+            CreateConfiguration());
 
         await Assert.ThrowsAsync<ArgumentException>(
             () => service.EmbedDocumentAsync(
@@ -101,15 +68,84 @@ public class GeminiEmbeddingServiceTests
                 CancellationToken.None));
     }
 
+    [Fact]
+    public async Task Batch_embedding_returns_all_vectors()
+    {
+        var handler = new FakeHttpHandler(
+            CreateResponse(
+                CreateVector(0.1f, 0.2f),
+                CreateVector(0.3f, 0.4f)));
+
+        using var http = CreateHttpClient(handler);
+        var service = new GeminiEmbeddingService(
+            http,
+            CreateConfiguration());
+
+        var result = await service.EmbedDocumentsAsync(
+            ["First text", "Second text"],
+            CancellationToken.None);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(768, result[0].Length);
+        Assert.Equal(768, result[1].Length);
+    }
+
+    private static float[] CreateVector(
+        float first,
+        float second,
+        float third = 0f)
+    {
+        var vector = new float[768];
+
+        vector[0] = first;
+        vector[1] = second;
+        vector[2] = third;
+
+        return vector;
+    }
+
+    private static string CreateResponse(params float[][] vectors)
+    {
+        return JsonSerializer.Serialize(new
+        {
+            embeddings = vectors.Select(vector => new
+            {
+                values = vector
+            })
+        });
+    }
+
+    private static HttpClient CreateHttpClient(FakeHttpHandler handler)
+    {
+        return new HttpClient(handler)
+        {
+            BaseAddress = new Uri(
+                "https://generativelanguage.googleapis.com/")
+        };
+    }
+
+    private static IConfiguration CreateConfiguration()
+    {
+        return new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Llm:ApiKey"] = "test-api-key"
+            })
+            .Build();
+    }
+
     private sealed class FakeHttpHandler(string responseJson)
         : HttpMessageHandler
     {
         public string RequestBody { get; private set; } = "";
+        public string RequestUrl { get; private set; } = "";
 
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
+            RequestUrl = request.RequestUri!.ToString();
+
             RequestBody = await request.Content!
                 .ReadAsStringAsync(cancellationToken);
 
@@ -123,3 +159,5 @@ public class GeminiEmbeddingServiceTests
         }
     }
 }
+
+

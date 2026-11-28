@@ -21,41 +21,49 @@ public sealed class RagService(IEmbeddingService embeddings)
         IEnumerable<MaterialPageRow> pages,
         CancellationToken ct)
     {
-        var chunker = new TextChunker();
-        var chunks = chunker.Chunk(pages);
+        var chunks = new TextChunker().Chunk(pages);
 
         if (chunks.Count == 0)
             throw new InvalidOperationException(
                 "RAG için kullanılabilir metin bulunamadı.");
 
-        // Her üretim işlemi için bağımsız vektör deposu.
         var store = new InMemoryVectorStore();
 
-        // PDF parçalarını embedding vektörlerine dönüştür.
-        foreach (var chunk in chunks)
+        // PDF parçalarının embedding işlemi tek toplu istekte yapılır.
+        var documentTexts = chunks
+            .Select(chunk => chunk.Text)
+            .ToList();
+
+        var documentVectors = await embeddings.EmbedDocumentsAsync(
+            documentTexts,
+            ct);
+
+        if (documentVectors.Count != chunks.Count)
+            throw new InvalidOperationException(
+                "Embedding sayısı metin parçası sayısıyla eşleşmiyor.");
+
+        for (var i = 0; i < chunks.Count; i++)
         {
-            ct.ThrowIfCancellationRequested();
-
-            var vector = await embeddings.EmbedDocumentAsync(
-                chunk.Text,
-                ct);
-
-            store.Add(chunk, vector);
+            store.Add(chunks[i], documentVectors[i]);
         }
 
-        // Farklı çalışma paketi ihtiyaçları için retrieval yap.
+        // Beş retrieval sorgusu da tek toplu istekte dönüştürülür.
+        var queryVectors = await embeddings.EmbedQueriesAsync(
+            RetrievalQueries,
+            ct);
+
+        if (queryVectors.Count != RetrievalQueries.Length)
+            throw new InvalidOperationException(
+                "Retrieval embedding sayısı beklenenle eşleşmiyor.");
+
         var selectedChunks = new Dictionary<int, StoredVector>();
 
-        foreach (var query in RetrievalQueries)
+        for (var i = 0; i < queryVectors.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
 
-            var queryVector = await embeddings.EmbedQueryAsync(
-                query,
-                ct);
-
             var results = store.Search(
-                queryVector,
+                queryVectors[i],
                 TopKPerCategory);
 
             foreach (var result in results)
@@ -66,7 +74,6 @@ public sealed class RagService(IEmbeddingService embeddings)
             }
         }
 
-        // Tekrarlanan parçaları kaldır ve sayfa sırasına göre birleştir.
         var context = new StringBuilder();
 
         foreach (var item in selectedChunks.Values
@@ -83,3 +90,4 @@ public sealed class RagService(IEmbeddingService embeddings)
         return context.ToString().Trim();
     }
 }
+

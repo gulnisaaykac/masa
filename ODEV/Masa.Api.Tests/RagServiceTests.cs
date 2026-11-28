@@ -27,8 +27,9 @@ public class RagServiceTests
 
         Assert.Contains("[PDF Sayfa 2]", result);
         Assert.Contains(new string('A', 100), result);
-        Assert.Equal(3, embeddings.DocumentCallCount);
-        Assert.Equal(5, embeddings.QueryCallCount);
+
+        Assert.Equal(1, embeddings.DocumentBatchCallCount);
+        Assert.Equal(1, embeddings.QueryBatchCallCount);
     }
 
     [Fact]
@@ -66,8 +67,8 @@ public class RagServiceTests
                 Array.Empty<MaterialPageRow>(),
                 CancellationToken.None));
 
-        Assert.Equal(0, embeddings.DocumentCallCount);
-        Assert.Equal(0, embeddings.QueryCallCount);
+        Assert.Equal(0, embeddings.DocumentBatchCallCount);
+        Assert.Equal(0, embeddings.QueryBatchCallCount);
     }
 
     [Fact]
@@ -108,16 +109,14 @@ public class RagServiceTests
 
     private sealed class FakeEmbeddingService : IEmbeddingService
     {
-        public int DocumentCallCount { get; private set; }
-        public int QueryCallCount { get; private set; }
+        public int DocumentBatchCallCount { get; private set; }
+        public int QueryBatchCallCount { get; private set; }
 
         public Task<float[]> EmbedDocumentAsync(
             string text,
             CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
-            DocumentCallCount++;
-
             return Task.FromResult(new float[] { 1f, 0f });
         }
 
@@ -126,9 +125,37 @@ public class RagServiceTests
             CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
-            QueryCallCount++;
-
             return Task.FromResult(new float[] { 1f, 0f });
+        }
+
+        public Task<IReadOnlyList<float[]>> EmbedDocumentsAsync(
+            IReadOnlyList<string> texts,
+            CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            DocumentBatchCallCount++;
+
+            IReadOnlyList<float[]> result = texts
+                .Select(_ => new float[] { 1f, 0f })
+                .ToList();
+
+            return Task.FromResult(result);
+        }
+
+        public Task<IReadOnlyList<float[]>> EmbedQueriesAsync(
+            IReadOnlyList<string> texts,
+            CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            QueryBatchCallCount++;
+
+            IReadOnlyList<float[]> result = texts
+                .Select(_ => new float[] { 1f, 0f })
+                .ToList();
+
+            return Task.FromResult(result);
         }
     }
 }
+
+

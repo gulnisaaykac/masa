@@ -13,6 +13,14 @@ public interface IEmbeddingService
     Task<float[]> EmbedQueryAsync(
         string text,
         CancellationToken ct);
+
+    Task<IReadOnlyList<float[]>> EmbedDocumentsAsync(
+        IReadOnlyList<string> texts,
+        CancellationToken ct);
+
+    Task<IReadOnlyList<float[]>> EmbedQueriesAsync(
+        IReadOnlyList<string> texts,
+        CancellationToken ct);
 }
 
 public sealed class GeminiEmbeddingService(
@@ -20,28 +28,61 @@ public sealed class GeminiEmbeddingService(
     IConfiguration configuration) : IEmbeddingService
 {
     private const string Model = "gemini-embedding-001";
+    private const int Dimensions = 768;
 
     public Task<float[]> EmbedDocumentAsync(
         string text,
         CancellationToken ct)
     {
-        return EmbedAsync(text, "RETRIEVAL_DOCUMENT", ct);
+        return EmbedSingleAsync(text, "RETRIEVAL_DOCUMENT", ct);
     }
 
     public Task<float[]> EmbedQueryAsync(
         string text,
         CancellationToken ct)
     {
-        return EmbedAsync(text, "RETRIEVAL_QUERY", ct);
+        return EmbedSingleAsync(text, "RETRIEVAL_QUERY", ct);
     }
 
-    private async Task<float[]> EmbedAsync(
+    public Task<IReadOnlyList<float[]>> EmbedDocumentsAsync(
+        IReadOnlyList<string> texts,
+        CancellationToken ct)
+    {
+        return EmbedBatchAsync(texts, "RETRIEVAL_DOCUMENT", ct);
+    }
+
+    public Task<IReadOnlyList<float[]>> EmbedQueriesAsync(
+        IReadOnlyList<string> texts,
+        CancellationToken ct)
+    {
+        return EmbedBatchAsync(texts, "RETRIEVAL_QUERY", ct);
+    }
+
+    private async Task<float[]> EmbedSingleAsync(
         string text,
         string taskType,
         CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(text))
-            throw new ArgumentException("Metin boş olamaz.", nameof(text));
+        var result = await EmbedBatchAsync(
+            [text],
+            taskType,
+            ct);
+
+        return result[0];
+    }
+
+    private async Task<IReadOnlyList<float[]>> EmbedBatchAsync(
+        IReadOnlyList<string> texts,
+        string taskType,
+        CancellationToken ct)
+    {
+        if (texts.Count == 0)
+            return [];
+
+        if (texts.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException(
+                "Metin listesinde boş içerik bulunamaz.",
+                nameof(texts));
 
         var apiKey = configuration["Llm:ApiKey"];
 
@@ -49,22 +90,33 @@ public sealed class GeminiEmbeddingService(
             throw new InvalidOperationException(
                 "Llm:ApiKey user-secrets içinde tanımlı değil.");
 
+        var requests = new JsonArray();
+
+        foreach (var text in texts)
+        {
+            requests.Add(new JsonObject
+            {
+                ["model"] = $"models/{Model}",
+                ["content"] = new JsonObject
+                {
+                    ["parts"] = new JsonArray
+                    {
+                        new JsonObject { ["text"] = text }
+                    }
+                },
+                ["taskType"] = taskType,
+                ["outputDimensionality"] = Dimensions
+            });
+        }
+
         var body = new JsonObject
         {
-            ["content"] = new JsonObject
-            {
-                ["parts"] = new JsonArray
-                {
-                    new JsonObject { ["text"] = text }
-                }
-            },
-            ["taskType"] = taskType,
-            ["outputDimensionality"] = 768
+            ["requests"] = requests
         };
 
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
-            $"v1beta/models/{Model}:embedContent")
+            $"v1beta/models/{Model}:batchEmbedContents")
         {
             Content = JsonContent.Create(body)
         };
@@ -82,15 +134,28 @@ public sealed class GeminiEmbeddingService(
         }
 
         var json = await response.Content.ReadFromJsonAsync<JsonNode>(ct);
+        var embeddings = json?["embeddings"]?.AsArray();
 
-        var values = json?["embedding"]?["values"]?.AsArray();
-
-        if (values is null || values.Count == 0)
+        if (embeddings is null || embeddings.Count != texts.Count)
             throw new InvalidOperationException(
-                "Gemini boş embedding cevabı döndürdü.");
+                "Gemini embedding sonuç sayısı beklenenle eşleşmiyor.");
 
-        return values
-            .Select(value => (float)value!.GetValue<double>())
-            .ToArray();
+        var result = new List<float[]>();
+
+        foreach (var embedding in embeddings)
+        {
+            var values = embedding?["values"]?.AsArray();
+
+            if (values is null || values.Count != Dimensions)
+                throw new InvalidOperationException(
+                    "Gemini geçersiz boyutta embedding döndürdü.");
+
+            result.Add(values
+                .Select(value => (float)value!.GetValue<double>())
+                .ToArray());
+        }
+
+        return result;
     }
 }
+
