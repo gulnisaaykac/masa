@@ -1,3 +1,4 @@
+
 using System.Data;
 using System.Text;
 using System.Text.Json;
@@ -8,26 +9,22 @@ using Masa.Api.Materials;
 
 namespace Masa.Api.Packs;
 
-/// <summary>
-/// Malzeme sayfaları → İrem'in promptu → Gemini → PackValidator → sp_StudyPack_Save.
-/// Geçersiz cevapta Save çağrılmaz; tabloya yarım paket yazılmaz.
-/// </summary>
 public sealed class StudyPackGenerator(
     SqlConnectionFactory db,
     PromptStore prompts,
     IStudyPackModel model,
     PackValidator validator,
+    RagService rag,
     IHostEnvironment env,
     ILogger<StudyPackGenerator> logger)
 {
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(90);
     private static readonly JsonSerializerOptions CamelCase = new(JsonSerializerDefaults.Web);
 
-    // İstemci bağlantıyı kesse de iş 90 sn içinde biter ve durum "hazirlaniyor"da kalmaz;
-    // bu yüzden istek iptali bilinçli olarak dinlenmez.
     public async Task<GenerateResponse> GenerateAsync(int userId, int materialId, CancellationToken _)
     {
         using var conn = db.Create();
+
         var material = await conn.QuerySingleOrDefaultAsync<MaterialRow>(
             "sp_Material_Get",
             new { Id = materialId, UserId = userId },
@@ -41,16 +38,24 @@ public sealed class StudyPackGenerator(
 
         string raw;
         PromptBundle bundle;
+
         try
         {
             using var timeout = new CancellationTokenSource(Timeout);
-            var pages = await conn.QueryAsync<MaterialPageRow>(
+
+            var pages = (await conn.QueryAsync<MaterialPageRow>(
                 "sp_MaterialPage_List",
                 new { MaterialId = materialId, UserId = userId },
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure)).ToList();
 
             bundle = await prompts.LoadAsync(timeout.Token);
-            raw = await model.GenerateJsonAsync(BuildPrompt(bundle, pages), bundle.Schema, timeout.Token);
+
+            var ragContext = await rag.BuildContextAsync(pages, timeout.Token);
+
+            raw = await model.GenerateJsonAsync(
+                BuildPrompt(bundle, ragContext),
+                bundle.Schema,
+                timeout.Token);
         }
         catch (OperationCanceledException)
         {
@@ -65,6 +70,7 @@ public sealed class StudyPackGenerator(
         }
 
         var result = validator.Validate(raw);
+
         if (!result.IsValid)
         {
             await WriteRawLog(materialId, raw, result.Error!);
@@ -73,7 +79,7 @@ public sealed class StudyPackGenerator(
         }
 
         var pack = result.Pack!;
-        // Transaction prosedürün içinde; burada tek çağrı.
+
         var studyPackId = await conn.QuerySingleAsync<int>(
             "sp_StudyPack_Save",
             new
@@ -92,14 +98,16 @@ public sealed class StudyPackGenerator(
         return new GenerateResponse(materialId, studyPackId, MaterialStatus.Ready, bundle.Version, material.Truncated);
     }
 
-    /// <summary>Talimat İrem'in dosyasından birebir; buraya cümle eklenmez, yalnız parçalar birleştirilir.</summary>
-    public static string BuildPrompt(PromptBundle bundle, IEnumerable<MaterialPageRow> pages)
+    public static string BuildPrompt(PromptBundle bundle, string ragContext)
     {
         var sb = new StringBuilder(bundle.Instruction).Append("\n\n");
+
         foreach (var example in bundle.Examples)
             sb.Append(example.ToJsonString()).Append("\n\n");
-        foreach (var page in pages.OrderBy(p => p.PageNumber))
-            sb.Append(page.Text).Append('\n');
+
+        sb.AppendLine("Ders materyalinden RAG ile getirilen ilgili içerikler:");
+        sb.AppendLine(ragContext);
+
         return sb.ToString();
     }
 

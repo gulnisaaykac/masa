@@ -83,6 +83,7 @@ builder.Services.AddSingleton<PdfTextService>();
 builder.Services.AddSingleton<PromptStore>();
 builder.Services.AddSingleton<PackValidator>();
 builder.Services.AddScoped<StudyPackGenerator>();
+builder.Services.AddScoped<RagService>();
 builder.Services.AddHttpClient<IStudyPackModel, GeminiClient>(client =>
 {
     client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
