@@ -1,5 +1,32 @@
+IF DB_ID(N'MasaDb') IS NULL
+    CREATE DATABASE MasaDb;
+GO
+
 USE MasaDb;
 GO
+
+CREATE TABLE dbo.Users
+(
+    Id int IDENTITY(1, 1) NOT NULL CONSTRAINT PK_Users PRIMARY KEY,
+    Email nvarchar(256) NOT NULL,
+    PasswordHash nvarchar(500) NOT NULL,
+    FullName nvarchar(120) NOT NULL,
+    CreatedAt datetime2 NOT NULL CONSTRAINT DF_Users_CreatedAt DEFAULT sysutcdatetime()
+);
+
+CREATE UNIQUE INDEX UX_Users_Email ON dbo.Users (Email);
+
+CREATE TABLE dbo.Courses
+(
+    Id int IDENTITY(1, 1) NOT NULL CONSTRAINT PK_Courses PRIMARY KEY,
+    UserId int NOT NULL,
+    Name nvarchar(80) NOT NULL,
+    Code nvarchar(20) NULL,
+    Color nvarchar(7) NULL,
+    CONSTRAINT FK_Courses_Users FOREIGN KEY (UserId) REFERENCES dbo.Users (Id)
+);
+
+CREATE INDEX IX_Courses_UserId ON dbo.Courses (UserId);
 
 CREATE TABLE dbo.Materials
 (
@@ -10,6 +37,7 @@ CREATE TABLE dbo.Materials
     Status nvarchar(20) NOT NULL,
     ErrorMessage nvarchar(500) NULL,
     Truncated bit NOT NULL CONSTRAINT DF_Materials_Truncated DEFAULT 0,
+    PageCount int NOT NULL CONSTRAINT DF_Materials_PageCount DEFAULT 0,
     UploadedAt datetime2 NOT NULL CONSTRAINT DF_Materials_UploadedAt DEFAULT sysutcdatetime(),
     CONSTRAINT FK_Materials_Courses FOREIGN KEY (CourseId) REFERENCES dbo.Courses (Id) ON DELETE CASCADE
 );
