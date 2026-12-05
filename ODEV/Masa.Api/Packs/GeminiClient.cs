@@ -1,3 +1,5 @@
+
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 
@@ -9,19 +11,34 @@ public interface IStudyPackModel
     Task<string> GenerateJsonAsync(string prompt, JsonNode schema, CancellationToken ct);
 }
 
-/// <summary>Gemini generateContent REST çağrısı; yapılandırılmış çıktı schema.json ile.</summary>
-public sealed class GeminiClient(HttpClient http, IConfiguration configuration, IHostEnvironment env) : IStudyPackModel
+/// <summary>Gemini generateContent REST çağrısı; geçici hatalarda otomatik yeniden dener.</summary>
+public sealed class GeminiClient(
+    HttpClient http,
+    IConfiguration configuration,
+    IHostEnvironment env) : IStudyPackModel
 {
-    public async Task<string> GenerateJsonAsync(string prompt, JsonNode schema, CancellationToken ct)
+    private const int MaxAttempts = 3;
+
+    public async Task<string> GenerateJsonAsync(
+        string prompt,
+        JsonNode schema,
+        CancellationToken ct)
     {
-        // Demo/test: Development'ta sahte cevap dosyası verilirse model çağrılmaz.
+        // Development ortamında sahte cevap dosyası verilirse model çağrılmaz.
         var fake = configuration["Llm:FakeResponseFile"];
+
         if (env.IsDevelopment() && !string.IsNullOrWhiteSpace(fake))
-            return await File.ReadAllTextAsync(Path.GetFullPath(Path.Combine(env.ContentRootPath, fake)), ct);
+        {
+            return await File.ReadAllTextAsync(
+                Path.GetFullPath(Path.Combine(env.ContentRootPath, fake)), ct);
+        }
 
         var apiKey = configuration["Llm:ApiKey"];
+
         if (string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("Llm:ApiKey user-secrets içinde tanımlı değil.");
+            throw new InvalidOperationException(
+                "Llm:ApiKey user-secrets içinde tanımlı değil.");
+
         var model = configuration["Llm:Model"] ?? "gemini-3.8-flash";
 
         var body = new JsonObject
@@ -31,27 +48,79 @@ public sealed class GeminiClient(HttpClient http, IConfiguration configuration, 
                 new JsonObject
                 {
                     ["role"] = "user",
-                    ["parts"] = new JsonArray { new JsonObject { ["text"] = prompt } },
-                },
+                    ["parts"] = new JsonArray
+                    {
+                        new JsonObject { ["text"] = prompt }
+                    }
+                }
             },
             ["generationConfig"] = new JsonObject
             {
                 ["responseMimeType"] = "application/json",
-                ["responseJsonSchema"] = schema.DeepClone(),
-            },
+                ["responseJsonSchema"] = schema.DeepClone()
+            }
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"v1beta/models/{Uri.EscapeDataString(model)}:generateContent")
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
-            Content = JsonContent.Create(body),
-        };
-        request.Headers.Add("x-goog-api-key", apiKey);
+            ct.ThrowIfCancellationRequested();
 
-        using var response = await http.SendAsync(request, ct);
-        if (!response.IsSuccessStatusCode)
-            throw new HttpRequestException($"Gemini {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync(ct)}");
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"v1beta/models/{Uri.EscapeDataString(model)}:generateContent")
+            {
+                Content = JsonContent.Create(body)
+            };
 
-        var json = await response.Content.ReadFromJsonAsync<JsonNode>(ct);
-        return json?["candidates"]?[0]?["content"]?["parts"]?[0]?["text"]?.GetValue<string>() ?? "";
+            request.Headers.Add("x-goog-api-key", apiKey);
+
+            using var response = await http.SendAsync(request, ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var json = await response.Content.ReadFromJsonAsync<JsonNode>(ct);
+
+                var result = json?["candidates"]?[0]?["content"]?["parts"]?[0]?["text"]
+                    ?.GetValue<string>();
+
+                if (string.IsNullOrWhiteSpace(result))
+                    throw new InvalidOperationException(
+                        "Gemini boş veya geçersiz bir cevap döndürdü.");
+
+                return result;
+            }
+
+            var errorBody = await response.Content.ReadAsStringAsync(ct);
+
+            var retryable =
+                response.StatusCode == HttpStatusCode.TooManyRequests ||
+                response.StatusCode == HttpStatusCode.ServiceUnavailable ||
+                (int)response.StatusCode >= 500;
+
+            if (!retryable || attempt == MaxAttempts)
+            {
+                throw new HttpRequestException(
+                    $"Gemini {(int)response.StatusCode}: {errorBody}",
+                    null,
+                    response.StatusCode);
+            }
+
+            var delaySeconds = Math.Pow(2, attempt);
+
+            // Sunucu Retry-After bildirirse onu tercih et.
+            if (response.Headers.RetryAfter?.Delta is TimeSpan retryAfter)
+            {
+                delaySeconds = Math.Max(
+                    delaySeconds,
+                    retryAfter.TotalSeconds);
+            }
+
+            await Task.Delay(
+                TimeSpan.FromSeconds(delaySeconds), ct);
+        }
+
+        throw new InvalidOperationException(
+            "Gemini isteği tamamlanamadı.");
     }
 }
+

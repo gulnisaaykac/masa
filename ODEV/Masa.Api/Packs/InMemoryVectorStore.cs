@@ -1,4 +1,5 @@
 
+
 using Masa.Api.Materials;
 
 namespace Masa.Api.Packs;
@@ -6,6 +7,11 @@ namespace Masa.Api.Packs;
 public sealed record StoredVector(
     TextChunk Chunk,
     float[] Embedding
+);
+
+public sealed record VectorSearchResult(
+    StoredVector Vector,
+    float Score
 );
 
 public sealed class InMemoryVectorStore
@@ -42,7 +48,18 @@ public sealed class InMemoryVectorStore
         }
     }
 
+    // Eski Search metodu korunmuştur.
     public IReadOnlyList<StoredVector> Search(
+        float[] queryEmbedding,
+        int topK = 5)
+    {
+        return SearchWithScores(queryEmbedding, topK)
+            .Select(result => result.Vector)
+            .ToList();
+    }
+
+    // Benzerlik puanlarıyla birlikte sonuç döndürür.
+    public IReadOnlyList<VectorSearchResult> SearchWithScores(
         float[] queryEmbedding,
         int topK = 5)
     {
@@ -62,16 +79,13 @@ public sealed class InMemoryVectorStore
             snapshot = _vectors.ToList();
 
         return snapshot
-            .Select(vector => new
-            {
-                Vector = vector,
-                Score = CosineSimilarity(
+            .Select(vector => new VectorSearchResult(
+                vector,
+                CosineSimilarity(
                     queryEmbedding,
-                    vector.Embedding)
-            })
+                    vector.Embedding)))
             .OrderByDescending(item => item.Score)
             .Take(topK)
-            .Select(item => item.Vector)
             .ToList();
     }
 

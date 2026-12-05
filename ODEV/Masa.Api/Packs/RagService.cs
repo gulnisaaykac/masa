@@ -1,4 +1,5 @@
 
+
 using System.Text;
 using Masa.Api.Materials;
 
@@ -27,9 +28,12 @@ public sealed class RagService(IEmbeddingService embeddings)
             throw new InvalidOperationException(
                 "RAG için kullanılabilir metin bulunamadı.");
 
+        Console.WriteLine(
+            $"Toplam chunk sayısı: {chunks.Count}");
+
         var store = new InMemoryVectorStore();
 
-        // PDF parçalarının embedding işlemi tek toplu istekte yapılır.
+        // Belge parçalarının embedding işlemi.
         var documentTexts = chunks
             .Select(chunk => chunk.Text)
             .ToList();
@@ -47,7 +51,10 @@ public sealed class RagService(IEmbeddingService embeddings)
             store.Add(chunks[i], documentVectors[i]);
         }
 
-        // Beş retrieval sorgusu da tek toplu istekte dönüştürülür.
+        Console.WriteLine(
+            $"Vektör deposundaki kayıt sayısı: {store.Count}");
+
+        // Retrieval sorgularının embedding işlemi.
         var queryVectors = await embeddings.EmbedQueriesAsync(
             RetrievalQueries,
             ct);
@@ -58,22 +65,35 @@ public sealed class RagService(IEmbeddingService embeddings)
 
         var selectedChunks = new Dictionary<int, StoredVector>();
 
+        // Her sorgu için en benzer chunk'ları bul.
         for (var i = 0; i < queryVectors.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
 
-            var results = store.Search(
+            var results = store.SearchWithScores(
                 queryVectors[i],
                 TopKPerCategory);
 
+            Console.WriteLine(
+                $"--- Retrieval Sorgusu {i + 1} ---");
+
             foreach (var result in results)
             {
+                Console.WriteLine(
+                    $"Sayfa: {result.Vector.Chunk.PageNumber} | " +
+                    $"Chunk: {result.Vector.Chunk.Index} | " +
+                    $"Benzerlik: {result.Score:F4}");
+
                 selectedChunks.TryAdd(
-                    result.Chunk.Index,
-                    result);
+                    result.Vector.Chunk.Index,
+                    result.Vector);
             }
         }
 
+        Console.WriteLine(
+            $"Benzersiz seçilen chunk sayısı: {selectedChunks.Count}");
+
+        // Seçilen chunk'ları sayfa sırasına göre bağlama dönüştür.
         var context = new StringBuilder();
 
         foreach (var item in selectedChunks.Values
@@ -90,4 +110,3 @@ public sealed class RagService(IEmbeddingService embeddings)
         return context.ToString().Trim();
     }
 }
-

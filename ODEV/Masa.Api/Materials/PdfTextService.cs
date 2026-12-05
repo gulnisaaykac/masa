@@ -13,8 +13,8 @@ public sealed record PdfExtraction(IReadOnlyList<PdfPageText> Pages, bool Trunca
 
 public sealed class PdfTextService
 {
-    public const int MaxPages = 15;
-    public const int MaxChars = 12_000;
+    public const int MaxPages = 40;
+    public const int MaxChars = 40_000;
 
     /// <summary>İlk 15 sayfa veya 12.000 karakter, hangisi önce dolarsa. Metinsiz sayfa atlanır.</summary>
     public PdfExtraction Extract(Stream pdf)
@@ -22,6 +22,9 @@ public sealed class PdfTextService
         using var document = PdfDocument.Open(pdf);
         var pages = new List<PdfPageText>();
         var total = 0;
+        Console.WriteLine($"PDF toplam sayfa: {document.NumberOfPages}");
+
+
         var truncated = document.NumberOfPages > MaxPages;
 
         foreach (var page in document.GetPages().Take(MaxPages))
@@ -38,6 +41,8 @@ public sealed class PdfTextService
 
             pages.Add(new PdfPageText(page.Number, text));
             total += text.Length;
+            Console.WriteLine($"İşlenen sayfa: {page.Number}, Toplam karakter: {total}");
+
             if (total >= MaxChars)
             {
                 // Sonraki sayfalarda da metin olabilir; kesildi say.
