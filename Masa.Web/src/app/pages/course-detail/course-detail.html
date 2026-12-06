@@ -1,0 +1,169 @@
+
+<div class="course-detail-page">
+
+  @if (course) {
+    <div class="detail-header">
+
+      <a routerLink="/courses" class="back-btn">
+        <span class="back-arrow">←</span>
+        Derslerime dön
+      </a>
+
+      <div class="course-hero" [style.--course-color]="course.color">
+
+        <div class="hero-content">
+          <div class="hero-label">DERS ALANI</div>
+
+          <h1>{{ course.name }}</h1>
+          <span class="course-code">{{ course.code }}</span>
+
+          <p>Bu derse ait çalışma materyallerini burada yönetebilirsin.</p>
+        </div>
+
+        <div class="hero-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/>
+            <path d="M4 5.5v16"/>
+            <path d="M8 7h8M8 11h7"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="materials-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">ÖĞRENME ALANI</span>
+          <h2>Ders materyalleri</h2>
+          <p>PDF dosyalarını ekle ve çalışma içeriklerini oluştur.</p>
+        </div>
+
+        <div class="material-count">
+          <span>{{ materials().length }}</span>
+          <small>Materyal</small>
+        </div>
+      </div>
+
+      <div class="upload-area">
+
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4m-4 4 4-4 4 4"/>
+            <path d="M20 16v4H4v-4"/>
+          </svg>
+        </div>
+
+        <div class="upload-content">
+          <h3>Yeni materyal ekle</h3>
+          <p>Bu derse ait PDF veya diğer dosyalarını seçebilirsin.</p>
+
+          <label for="materialFile" class="file-label">
+            <span>+</span>
+            Dosya seç
+          </label>
+
+          <input
+            id="materialFile"
+            type="file"
+            (change)="onFileSelected($event)"
+          />
+
+          @if (selectedFile) {
+            <div class="selected-file">
+              <span class="file-symbol">PDF</span>
+
+              <span class="file-name">
+                {{ selectedFile.name }}
+              </span>
+
+              <button class="upload-btn" (click)="addMaterial()">
+                Dosyayı ekle →
+              </button>
+            </div>
+          }
+        </div>
+
+      </div>
+
+      <div class="material-list">
+
+        <div class="list-heading">
+          <h3>Eklenen dosyalar</h3>
+          <span>{{ materials().length }} dosya</span>
+        </div>
+
+        @if (materials().length > 0) {
+          @for (material of materials(); track material.id) {
+            <div class="material-item">
+
+              <div class="material-info">
+
+                <div class="material-icon">
+                  <span>PDF</span>
+                </div>
+
+                <div class="material-text">
+                  <h4>{{ material.name }}</h4>
+                  <p>Ders materyali</p>
+                </div>
+
+              </div>
+
+              <div class="material-actions">
+                <button
+                  class="open-material-btn"
+                  (click)="openMaterial(material)"
+                >
+                  Aç <span>↗</span>
+                </button>
+
+                <button
+                  class="delete-material-btn"
+                  (click)="deleteMaterial(material.id)"
+                  aria-label="Materyali sil"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="1.7" stroke-linecap="round"
+                       stroke-linejoin="round">
+                    <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14"/>
+                    <path d="M9 7V4h6v3"/>
+                  </svg>
+                </button>
+              </div>
+
+            </div>
+          }
+        } @else {
+          <div class="empty-materials">
+
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.5" stroke-linecap="round"
+                   stroke-linejoin="round">
+                <path d="M5 3h9l5 5v13H5z"/>
+                <path d="M14 3v5h5M8 13h8M8 17h6"/>
+              </svg>
+            </div>
+
+            <h3>Henüz materyal eklenmedi</h3>
+            <p>Bu ders için ilk PDF dosyanı ekleyerek başlayabilirsin.</p>
+
+          </div>
+        }
+
+      </div>
+    </div>
+
+  } @else {
+    <div class="empty-materials not-found">
+      <h2>Ders bulunamadı</h2>
+      <p>Aradığın ders mevcut olmayabilir.</p>
+      <a routerLink="/courses">Derslerime dön →</a>
+    </div>
+  }
+
+</div>

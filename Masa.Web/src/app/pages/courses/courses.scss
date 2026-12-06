@@ -1,0 +1,621 @@
+
+.courses-page {
+  padding: 32px;
+  max-width: 1500px;
+  margin: 0 auto;
+  color: #172b43;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  color: #526174;
+  border: 1px solid #e7e3d9;
+  border-radius: 9px;
+  padding: 10px 17px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 30px;
+  transition: 0.2s;
+
+  &:hover {
+    background: #f8f5ee;
+    color: #172b43;
+  }
+
+  span {
+    font-size: 18px;
+  }
+}
+
+/* BAŞLIK */
+
+.courses-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.page-eyebrow,
+.section-eyebrow {
+  display: block;
+  color: #b6813d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+  margin-bottom: 11px;
+}
+
+.header-copy {
+  h1 {
+    color: #172b43;
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 750;
+    letter-spacing: -1.2px;
+    margin: 0 0 10px;
+
+    span {
+      color: #c38b45;
+    }
+  }
+
+  p {
+    color: #858d96;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+.add-course-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-shrink: 0;
+  background: #172b43;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 19px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #263f5d;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(23, 43, 67, 0.14);
+  }
+}
+
+.add-icon {
+  color: #e4ad60;
+  font-size: 22px;
+  line-height: 16px;
+}
+
+/* GENEL BİLGİ ALANI */
+
+.courses-overview {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  background: #172b43;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 35px;
+  color: white;
+
+  > p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+.overview-icon {
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(217, 154, 69, 0.15);
+  color: #e5ad61;
+  border-radius: 11px;
+
+  svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+.overview-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 85px;
+
+  span {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 11px;
+  }
+
+  strong {
+    color: white;
+    font-size: 18px;
+  }
+}
+
+.overview-divider {
+  width: 1px;
+  height: 35px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* DERS EKLEME FORMU */
+
+.add-course-form {
+  background: white;
+  border: 1px solid #eee9df;
+  border-radius: 15px;
+  padding: 26px;
+  margin-bottom: 32px;
+  box-shadow: 0 8px 25px rgba(23, 43, 67, 0.045);
+}
+
+.form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+
+  h2 {
+    color: #172b43;
+    font-size: 21px;
+    margin: 0 0 7px;
+  }
+
+  p {
+    color: #89909a;
+    font-size: 12px;
+    margin: 0;
+  }
+}
+
+.form-close {
+  width: 33px;
+  height: 33px;
+  border: none;
+  border-radius: 8px;
+  background: #f8f5ee;
+  color: #66717c;
+  font-size: 23px;
+  cursor: pointer;
+
+  &:hover {
+    background: #f0e9db;
+  }
+}
+
+.form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  gap: 17px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  > span {
+    color: #35475b;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    height: 45px;
+    padding: 0 13px;
+    border: 1px solid #e7e5df;
+    border-radius: 8px;
+    background: #fdfcf9;
+    color: #172b43;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+
+    &:focus {
+      border-color: #c38b45;
+      box-shadow: 0 0 0 3px rgba(195, 139, 69, 0.1);
+    }
+
+    &::placeholder {
+      color: #a7a9aa;
+    }
+  }
+}
+
+.color-picker {
+  height: 45px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e7e5df;
+  border-radius: 8px;
+  padding: 0 11px;
+  background: #fdfcf9;
+
+  input[type="color"] {
+    width: 30px;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid #e5e0d6;
+    border-radius: 7px;
+    background: white;
+    cursor: pointer;
+  }
+
+  span {
+    color: #777f89;
+    font-size: 12px;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.cancel-btn,
+.submit-course-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 19px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.cancel-btn {
+  background: #f4f1eb;
+  color: #69727b;
+
+  &:hover {
+    background: #eae5db;
+  }
+}
+
+.submit-course-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #172b43;
+  color: white;
+
+  span {
+    color: #e5ad61;
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: #263f5d;
+  }
+}
+
+/* DERS LİSTESİ */
+
+.courses-content {
+  margin-top: 12px;
+}
+
+.content-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 19px;
+
+  h2 {
+    color: #172b43;
+    font-size: 21px;
+    margin: 0;
+    letter-spacing: -0.4px;
+  }
+}
+
+.course-count {
+  color: #8b8e91;
+  font-size: 12px;
+  padding-bottom: 3px;
+}
+
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 19px;
+}
+
+/* DERS KARTLARI */
+
+.course-card {
+  --course-color: #d99a45;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 195px;
+  box-sizing: border-box;
+  padding: 21px;
+  background: white;
+  border: 1px solid #eeeae2;
+  border-top: 3px solid var(--course-color);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: #e5d9c6;
+    box-shadow: 0 12px 26px rgba(23, 43, 67, 0.09);
+
+    .course-arrow {
+      transform: translateX(4px);
+      color: #c38b45;
+    }
+  }
+}
+
+.course-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 19px;
+}
+
+.course-icon {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 11px;
+
+  svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+.delete-btn {
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: #faf6f1;
+  color: #9b8171;
+  cursor: pointer;
+  transition: 0.2s;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    background: #fbe9e5;
+    color: #c35e52;
+  }
+}
+
+.course-info {
+  flex: 1;
+
+  .course-code {
+    display: inline-block;
+    color: #b6813d;
+    background: #fbf5eb;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.6px;
+    margin-bottom: 9px;
+  }
+
+  h3 {
+    color: #172b43;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    color: #92969b;
+    font-size: 11px;
+    margin: 0;
+  }
+}
+
+.course-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #f0eee9;
+  padding-top: 13px;
+  margin-top: 18px;
+
+  > span:first-child {
+    color: #687585;
+    font-size: 11px;
+    font-weight: 650;
+  }
+}
+
+.course-arrow {
+  color: #9a9da0;
+  font-size: 19px;
+  transition: 0.2s;
+}
+
+/* BOŞ DURUM */
+
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: white;
+  border: 1px dashed #e5dfd3;
+  border-radius: 15px;
+  padding: 55px 20px;
+}
+
+.empty-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  background: #f8f5ee;
+  color: #c38b45;
+  border-radius: 16px;
+  margin-bottom: 22px;
+
+  svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.empty-state .section-eyebrow {
+  margin-bottom: 9px;
+}
+
+.empty-state h3 {
+  color: #172b43;
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.empty-state p {
+  color: #90959b;
+  font-size: 12px;
+  max-width: 350px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.empty-add-btn {
+  background: #172b43;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #263f5d;
+  }
+}
+
+/* MOBİL UYUMLULUK */
+
+@media (max-width: 850px) {
+  .courses-page {
+    padding: 24px;
+  }
+
+  .form-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .color-field {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .courses-page {
+    padding: 19px;
+  }
+
+  .courses-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .add-course-btn {
+    width: 100%;
+  }
+
+  .courses-overview {
+    flex-wrap: wrap;
+    padding: 18px;
+
+    > p {
+      flex-basis: 100%;
+    }
+  }
+
+  .overview-divider {
+    display: none;
+  }
+
+  .form-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .color-field {
+    grid-column: auto;
+  }
+
+  .add-course-form {
+    padding: 19px;
+  }
+
+  .courses-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+.error-message {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border: 1px solid #e8b6b6;
+  border-radius: 12px;
+  background: #fff1f1;
+  color: #a52c2c;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
