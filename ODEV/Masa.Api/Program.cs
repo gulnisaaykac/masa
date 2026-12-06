@@ -83,10 +83,16 @@ builder.Services.AddSingleton<PdfTextService>();
 builder.Services.AddSingleton<PromptStore>();
 builder.Services.AddSingleton<PackValidator>();
 builder.Services.AddScoped<StudyPackGenerator>();
+builder.Services.AddScoped<RagService>();
 builder.Services.AddHttpClient<IStudyPackModel, GeminiClient>(client =>
 {
     client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
     client.Timeout = StudyPackGenerator.Timeout + TimeSpan.FromSeconds(5);
+});
+builder.Services.AddHttpClient<IEmbeddingService, GeminiEmbeddingService>(client =>
+{
+    client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+    client.Timeout = TimeSpan.FromSeconds(30);
 });
 
 var app = builder.Build();
