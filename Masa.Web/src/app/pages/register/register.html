@@ -1,0 +1,179 @@
+
+<div class="register-page">
+
+  <!-- SOL: ÖĞRENME İLLÜSTRASYONU -->
+  <section class="illustration-section">
+
+    <a class="brand" routerLink="/login">
+      <span class="brand-icon">🎓</span>
+      <span>Masa</span>
+    </a>
+
+    <div class="welcome-content">
+      <span class="eyebrow">YENİ BİR YOLCULUK</span>
+
+      <h1>
+        Öğrenmeye<br>
+        <span>hazır mısın?</span>
+      </h1>
+
+      <p>
+        Kendi çalışma alanını oluştur.
+        Hedeflerini belirle, bilgilerini keşfet
+        ve her gün biraz daha ilerle.
+      </p>
+
+      <div class="learning-illustration">
+
+        <div class="illustration-circle circle-one"></div>
+        <div class="illustration-circle circle-two"></div>
+
+        <div class="floating-note note-left">
+          <span>✦</span>
+          <div>
+            <strong>Yeni başlangıç</strong>
+            <small>İlk adımını at!</small>
+          </div>
+        </div>
+
+        <div class="floating-note note-right">
+          <span>✓</span>
+          <div>
+            <strong>Hedeflerini belirle</strong>
+            <small>Kendi hızında ilerle</small>
+          </div>
+        </div>
+
+        <div class="book-stack">
+          <div class="book book-back"></div>
+          <div class="book book-middle"></div>
+          <div class="book book-front">
+            <span>✦</span>
+          </div>
+        </div>
+
+        <div class="bulb">
+          <span>💡</span>
+        </div>
+
+        <div class="pencil">✏️</div>
+        <div class="sparkle sparkle-one">✦</div>
+        <div class="sparkle sparkle-two">✧</div>
+        <div class="sparkle sparkle-three">✦</div>
+
+      </div>
+    </div>
+
+    <div class="illustration-footer">
+      <span class="footer-line"></span>
+      Her büyük başarı küçük bir adımla başlar.
+    </div>
+
+  </section>
+
+
+  <!-- SAĞ: KAYIT FORMU -->
+  <section class="form-section">
+
+    <div class="register-card">
+
+      <div class="card-top">
+        <span class="card-label">MASA'YA HOŞ GELDİN</span>
+        <span class="card-decoration">✦</span>
+      </div>
+
+      <div class="form-heading">
+        <h2>Hesabını oluştur</h2>
+        <p>Senin için özel öğrenme alanını hazırlayalım.</p>
+      </div>
+
+      <!-- HATA MESAJI -->
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      @if (successMessage) {
+  <div class="success-message" role="status">
+    {{ successMessage }}
+  </div>
+}
+
+      <!-- KAYIT FORMU -->
+      <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+
+        <div class="input-group">
+          <label for="fullName">Ad Soyad</label>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            [(ngModel)]="fullName"
+            placeholder="Adını ve soyadını gir"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="email">E-posta adresi</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="ornek@mail.com"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="password">Şifre</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Şifreni oluştur"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="confirmPassword">Şifre tekrar</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Şifreni tekrar gir"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="register-button"
+          [disabled]="isLoading || registerForm.invalid">
+
+          {{ isLoading ? 'Hesap oluşturuluyor...' : 'Hesap Oluştur' }}
+          <span>→</span>
+
+        </button>
+
+      </form>
+
+      <div class="login-text">
+        Zaten hesabın var mı?
+        <a routerLink="/login">Giriş yap</a>
+      </div>
+
+      <div class="secure-note">
+        <span>✦</span>
+        Kişisel öğrenme alanın seni bekliyor.
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

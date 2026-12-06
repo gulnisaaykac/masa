@@ -1,0 +1,527 @@
+
+.calendar-page {
+  max-width: 1350px;
+  margin: 0 auto;
+  padding: 34px 40px 50px;
+  color: #172b43;
+}
+
+/* Başlık */
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 25px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #68788a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  span {
+    font-size: 20px;
+  }
+
+  &:hover {
+    color: #d99a45;
+  }
+}
+
+.page-heading {
+  margin-bottom: 30px;
+
+  .heading-label {
+    display: block;
+    margin-bottom: 10px;
+    color: #d99a45;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    margin: 0;
+    color: #172b43;
+    font-size: clamp(27px, 4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -1.2px;
+
+    span {
+      color: #d99a45;
+    }
+  }
+
+  p {
+    margin: 10px 0 0;
+    color: #8994a0;
+    font-size: 13px;
+  }
+}
+
+/* Ana yerleşim */
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(290px, 0.85fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+/* Takvim kartı */
+
+.calendar-card {
+  min-width: 0;
+  padding: 30px;
+  border: 1px solid #eeeae2;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(23, 43, 67, 0.035);
+}
+
+.calendar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 30px;
+
+  h2 {
+    margin: 0;
+    color: #172b43;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+}
+
+.calendar-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #d99a45;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.month-controls {
+  display: flex;
+  gap: 8px;
+
+  button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #eeeae2;
+    border-radius: 10px;
+    background: #faf9f5;
+    color: #172b43;
+    font-size: 25px;
+    cursor: pointer;
+    transition: 0.2s ease;
+
+    &:hover {
+      border-color: #d99a45;
+      background: #f8f0e3;
+      color: #b87928;
+    }
+  }
+}
+
+/* Takvim günleri */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.day-name {
+  padding: 10px 2px;
+  text-align: center;
+  color: #8994a0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.day-name.weekend {
+  color: #c49a61;
+}
+
+.calendar-day {
+  min-width: 0;
+  min-height: 67px;
+  padding: 10px;
+  border: 1px solid #f0ede7;
+  border-radius: 12px;
+  background: #fff;
+  color: #34485e;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover {
+    border-color: #d99a45;
+    background: #fcf8f0;
+    transform: translateY(-2px);
+  }
+
+  &.selected {
+    border-color: #172b43;
+    background: #172b43;
+    color: #fff;
+    box-shadow: 0 5px 13px rgba(23, 43, 67, 0.18);
+  }
+
+  &.empty {
+    border: none;
+    background: transparent;
+    cursor: default;
+    pointer-events: none;
+  }
+}
+
+.calendar-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #f0ede7;
+  color: #8b96a1;
+  font-size: 11px;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d99a45;
+}
+
+.calendar-tip {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* Görev paneli */
+
+.task-panel {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid #eeeae2;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(23, 43, 67, 0.035);
+}
+
+.task-panel-header {
+  padding-bottom: 22px;
+  border-bottom: 1px solid #f0ede7;
+
+  h2 {
+    margin: 0;
+    color: #172b43;
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: #929ca7;
+    font-size: 12px;
+  }
+}
+
+.task-section {
+  padding-top: 24px;
+
+  h3 {
+    margin: 0;
+    color: #172b43;
+    font-size: 17px;
+  }
+}
+
+.task-description {
+  margin: 7px 0 18px;
+  color: #929ca7;
+  font-size: 12px;
+}
+
+/* Görev ekleme */
+
+.task-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 13px;
+    border: 1px solid #e9e5dc;
+    border-radius: 10px;
+    outline: none;
+    background: #fcfbf8;
+    color: #172b43;
+    font-family: inherit;
+    font-size: 12px;
+    transition: border-color 0.2s ease;
+
+    &:focus {
+      border-color: #d99a45;
+      background: #fff;
+    }
+
+    &::placeholder {
+      color: #a4abb2;
+    }
+  }
+
+  button {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 10px;
+    background: #d99a45;
+    color: #172b43;
+    font-size: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+
+    &:hover {
+      background: #e8ad5c;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+/* Görev listesi */
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #eeeae2;
+  border-radius: 11px;
+  background: #fcfbf8;
+  transition: 0.2s ease;
+
+  &:hover {
+    border-color: #e3cfad;
+  }
+}
+
+.task-text {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #435468;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border: 1.5px solid #d8d4ca;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.completed-task {
+  .task-check {
+    border-color: #d99a45;
+    background: #d99a45;
+  }
+
+  .task-name {
+    color: #a3a9ae;
+    text-decoration: line-through;
+  }
+}
+
+.task-name {
+  overflow-wrap: anywhere;
+}
+
+.delete-task-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  background: #f8eeeb;
+  color: #bd7163;
+  font-size: 19px;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover {
+    background: #f2dcd6;
+  }
+}
+
+/* Boş durumlar */
+
+.no-tasks {
+  padding: 28px 15px;
+  border: 1px dashed #e7e1d6;
+  border-radius: 13px;
+  background: #fcfbf8;
+  text-align: center;
+}
+
+.task-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.no-tasks-icon,
+.task-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 15px;
+  border-radius: 15px;
+  background: #f5ead8;
+  color: #b87928;
+
+  svg {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+.no-tasks h4,
+.task-empty h3 {
+  margin: 0 0 8px;
+  color: #263c54;
+  font-size: 14px;
+}
+
+.no-tasks p,
+.task-empty p {
+  max-width: 260px;
+  margin: 0 auto;
+  color: #929ca7;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.task-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: 300px;
+  padding: 30px 20px;
+}
+
+.task-empty h3 {
+  font-size: 16px;
+}
+
+/* Tablet ve mobil */
+
+@media (max-width: 1000px) {
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .task-panel {
+    min-height: 250px;
+  }
+}
+
+@media (max-width: 700px) {
+  .calendar-page {
+    padding: 22px 18px 35px;
+  }
+
+  .calendar-card {
+    padding: 20px 14px;
+  }
+
+  .task-panel {
+    padding: 22px 18px;
+  }
+
+  .calendar-grid {
+    gap: 5px;
+  }
+
+  .calendar-day {
+    min-height: 48px;
+    padding: 7px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .day-name {
+    font-size: 10px;
+    padding: 8px 1px;
+  }
+
+  .calendar-top h2 {
+    font-size: 20px;
+  }
+
+  .calendar-tip {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .calendar-day {
+    min-height: 42px;
+    padding: 5px;
+  }
+
+  .calendar-top {
+    gap: 8px;
+  }
+
+  .month-controls button {
+    width: 33px;
+    height: 33px;
+  }
+}

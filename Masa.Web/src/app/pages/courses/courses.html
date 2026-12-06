@@ -1,0 +1,226 @@
+
+<div class="courses-page">
+
+  @if (errorMessage) {
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <button type="button" class="back-button" (click)="goBack()">
+    <span>←</span> Geri
+  </button>
+
+  <header class="courses-header">
+    <div class="header-copy">
+      <span class="page-eyebrow">MASA / ÖĞRENME ALANI</span>
+      <h1>Derslerin, <span>hedeflerin.</span></h1>
+      <p>Derslerini tek bir yerde düzenle, materyallerine kolayca ulaş.</p>
+    </div>
+
+    <button
+      type="button"
+      class="add-course-btn"
+      (click)="showAddForm = !showAddForm"
+    >
+      <span class="add-icon">+</span>
+      Yeni Ders Ekle
+    </button>
+  </header>
+
+  <div class="courses-overview">
+    <div class="overview-icon">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 5.5C4 4.67 4.67 4 5.5 4H20V19H5.5C4.67 19 4 19.67 4 20.5V5.5Z"
+          stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M4 5.5V20.5M8 8H16M8 12H16"
+          stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="overview-text">
+      <span>Öğrenme alanın</span>
+      <strong>{{ courses.length }} ders</strong>
+    </div>
+
+    <div class="overview-divider"></div>
+
+    <p>Derslerini seçerek ilgili çalışma materyallerine ulaşabilirsin.</p>
+  </div>
+
+  @if (showAddForm) {
+    <section class="add-course-form">
+
+      <div class="form-heading">
+        <div>
+          <span class="section-eyebrow">YENİ BİR BAŞLANGIÇ</span>
+          <h2>Yeni dersini oluştur</h2>
+          <p>Ders bilgilerini girerek öğrenme alanına ekle.</p>
+        </div>
+
+        <button
+          type="button"
+          class="form-close"
+          (click)="showAddForm = false"
+          aria-label="Formu kapat"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="form-fields">
+        <label class="form-field">
+          <span>Ders adı</span>
+          <input
+            type="text"
+            placeholder="Örn. Veri Yapıları"
+            [(ngModel)]="newCourseName"
+          />
+        </label>
+
+        <label class="form-field">
+          <span>Ders kodu</span>
+          <input
+            type="text"
+            placeholder="Örn. BLM203"
+            [(ngModel)]="newCourseCode"
+          />
+        </label>
+
+        <label class="form-field color-field">
+          <span>Ders rengi</span>
+          <div class="color-picker">
+            <input
+              type="color"
+              [(ngModel)]="newCourseColor"
+              aria-label="Ders rengi seç"
+            />
+            <span>Bir renk seç</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isLoading"
+          (click)="showAddForm = false"
+        >
+          İptal
+        </button>
+
+        <button
+          type="button"
+          class="submit-course-btn"
+          [disabled]="isLoading"
+          (click)="addCourse()"
+        >
+          {{ isLoading ? 'Ekleniyor...' : '+ Dersi Ekle' }}
+        </button>
+      </div>
+
+    </section>
+  }
+
+  <section class="courses-content">
+
+    <div class="content-heading">
+      <div>
+        <span class="section-eyebrow">KİŞİSEL ÖĞRENME ALANIN</span>
+        <h2>Derslerim</h2>
+      </div>
+
+      <span class="course-count">{{ courses.length }} ders</span>
+    </div>
+
+    @if (isLoading && courses.length === 0) {
+      <div class="empty-state">
+        <p>Dersler yükleniyor...</p>
+      </div>
+    } @else {
+
+      <div class="courses-grid">
+
+        @for (course of courses; track course.id) {
+          <article
+            class="course-card"
+            [style.--course-color]="course.color"
+            [routerLink]="['/courses', course.id]"
+          >
+
+            <div class="course-card-top">
+              <div
+                class="course-icon"
+                [style.background]="course.color + '20'"
+                [style.color]="course.color"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 5.5C4 4.67 4.67 4 5.5 4H20V19H5.5C4.67 19 4 19.67 4 20.5V5.5Z"
+                    stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                  <path d="M4 5.5V20.5M8 8H16M8 12H16"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </div>
+
+              <button
+                type="button"
+                class="delete-btn"
+                title="Dersi sil"
+                aria-label="Dersi sil"
+                [disabled]="isLoading"
+                (click)="$event.stopPropagation(); deleteCourse(course.id)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 7H20M10 11V17M14 11V17M5.5 7L6.5 20H17.5L18.5 7M9 7V4H15V7"
+                    stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="course-info">
+              <span class="course-code">{{ course.code }}</span>
+              <h3>{{ course.name }}</h3>
+              <p>Ders materyallerini görüntüle</p>
+            </div>
+
+            <div class="course-card-bottom">
+              <span>Derse Git</span>
+              <span class="course-arrow">→</span>
+            </div>
+
+          </article>
+        }
+
+        @if (courses.length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 5.5C4 4.67 4.67 4 5.5 4H20V19H5.5C4.67 19 4 19.67 4 20.5V5.5Z"
+                  stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M4 5.5V20.5M8 8H16M8 12H14"
+                  stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <span class="section-eyebrow">İLK ADIMINI AT</span>
+            <h3>Henüz ders eklemedin.</h3>
+            <p>İlk dersini ekleyerek kendi öğrenme alanını oluşturmaya başlayabilirsin.</p>
+
+            <button
+              type="button"
+              class="empty-add-btn"
+              (click)="showAddForm = true"
+            >
+              + İlk Dersini Ekle
+            </button>
+          </div>
+        }
+
+      </div>
+    }
+
+  </section>
+
+</div>

@@ -1,4 +1,6 @@
+# Build ve macOS dosyalari
 **/bin/
 **/obj/
+.DS_Store
 .venv/
 .env

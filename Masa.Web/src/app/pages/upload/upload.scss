@@ -1,0 +1,687 @@
+
+:host {
+  display: block;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.upload-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 0 45px;
+  color: #172B43;
+}
+
+/* GERİ BUTONU */
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #E8E2D8;
+  background: #FFFFFF;
+  color: #172B43;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 30px;
+  transition: 0.2s;
+
+  &:hover {
+    background: #172B43;
+    color: #FFFFFF;
+  }
+
+  span {
+    font-size: 18px;
+  }
+}
+
+/* BAŞLIK */
+
+.page-heading {
+  margin-bottom: 35px;
+
+  h1 {
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 750;
+    letter-spacing: -1.8px;
+    margin: 12px 0 10px;
+    color: #172B43;
+
+    span {
+      color: #D99A45;
+    }
+  }
+
+  > p {
+    color: #77818C;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+  }
+}
+
+.heading-overline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #A17B48;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.8px;
+}
+
+.heading-line {
+  width: 24px;
+  height: 2px;
+  background: #D99A45;
+  border-radius: 5px;
+}
+
+/* ANA YERLEŞİM */
+
+.upload-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+/* YÜKLEME KARTI */
+
+.upload-card {
+  background: #FFFFFF;
+  border: 1px solid #EAE5DC;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 8px 28px rgba(23, 43, 67, 0.045);
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+
+  h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #172B43;
+    margin: 0 0 5px;
+  }
+
+  p {
+    font-size: 12px;
+    color: #89919A;
+    margin: 0;
+  }
+}
+
+.heading-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #F9EEDC;
+  color: #B87B2E;
+  font-size: 27px;
+  font-weight: 500;
+}
+
+/* DERS SEÇİMİ */
+
+.form-group {
+  margin-bottom: 23px;
+
+  label {
+    display: block;
+    color: #26394D;
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 10px;
+  }
+
+  select {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #E1DED7;
+    border-radius: 10px;
+    background: #FDFCF9;
+    color: #172B43;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:focus {
+      border-color: #D99A45;
+      box-shadow: 0 0 0 3px rgba(217, 154, 69, 0.12);
+    }
+  }
+}
+
+/* DOSYA ALANI */
+
+.file-area {
+  min-height: 245px;
+  padding: 27px 20px;
+  border: 1.5px dashed #D7C6AA;
+  border-radius: 14px;
+  background: #FCFAF5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  input {
+    display: none;
+  }
+
+  h3 {
+    font-size: 15px;
+    color: #172B43;
+    font-weight: 700;
+    margin: 14px 0 6px;
+  }
+
+  > p {
+    font-size: 12px;
+    color: #9299A1;
+    margin: 0 0 17px;
+  }
+}
+
+.file-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: #F4E7D1;
+  color: #B87B2E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.file-select-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 23px;
+  background: #172B43;
+  color: #FFFFFF;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #29445F;
+    transform: translateY(-1px);
+  }
+}
+
+.file-limit {
+  margin-top: 14px;
+  color: #A0A4A8;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+}
+
+/* SEÇİLEN DOSYA */
+
+.selected-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  margin-top: 16px;
+  border: 1px solid #E7E2D8;
+  background: #FDFCF9;
+  border-radius: 11px;
+}
+
+.selected-file-icon,
+.material-file-icon {
+  width: 40px;
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8E8E4;
+  color: #AD5547;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.selected-file-info,
+.material-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  strong {
+    font-size: 12px;
+    color: #26394D;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    font-size: 10px;
+    color: #9099A3;
+  }
+}
+
+.file-check {
+  color: #368866;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* MESAJLAR */
+
+.error-message {
+  margin-top: 15px;
+  padding: 11px 13px;
+  background: #FFF1EF;
+  color: #B74A40;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.success-message {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 12px 14px;
+  background: #EDF7F0;
+  color: #347B56;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* YÜKLEME BUTONU */
+
+.upload-button {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 20px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #172B43;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #29445F;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(23, 43, 67, 0.15);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.button-arrow {
+  color: #F1BB72;
+  font-size: 19px;
+}
+
+/* BİLGİ KARTI */
+
+.upload-info {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 25px;
+  background: #172B43;
+  border-radius: 18px;
+  color: #FFFFFF;
+}
+
+.info-decoration {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border: 1px solid rgba(217, 154, 69, 0.2);
+  border-radius: 50%;
+  right: -95px;
+  top: -95px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 1px solid rgba(217, 154, 69, 0.16);
+    border-radius: 50%;
+  }
+}
+
+.info-label {
+  position: relative;
+  color: #F1BB72;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.8px;
+}
+
+.upload-info h2 {
+  position: relative;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+  margin: 20px 0 14px;
+  color: #FFFFFF;
+
+  span {
+    color: #E5AD65;
+  }
+}
+
+.upload-info > p {
+  position: relative;
+  color: #C2CDD7;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.info-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.13);
+  margin: 25px 0;
+}
+
+.info-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 21px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  p {
+    color: #AEBBC9;
+    font-size: 10px;
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.feature-number {
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(217, 154, 69, 0.5);
+  border-radius: 8px;
+  color: #F1BB72;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* PDF KÜTÜPHANESİ */
+
+.materials-section {
+  margin-top: 48px;
+}
+
+.materials-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+
+  h2 {
+    color: #172B43;
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -0.6px;
+    margin: 10px 0 6px;
+  }
+
+  p {
+    color: #87909A;
+    font-size: 12px;
+    margin: 0;
+  }
+}
+
+.materials-count {
+  padding: 8px 12px;
+  background: #F1E6D5;
+  color: #986A32;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+/* BOŞ DURUM */
+
+.materials-empty {
+  min-height: 160px;
+  background: #FFFFFF;
+  border: 1px solid #EAE5DC;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+
+  strong {
+    color: #26394D;
+    font-size: 13px;
+    margin: 12px 0 6px;
+  }
+
+  p {
+    color: #929AA3;
+    font-size: 11px;
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+.empty-icon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8F0E4;
+  color: #B87B2E;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+/* PDF LİSTESİ */
+
+.materials-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.material-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 17px;
+  background: #FFFFFF;
+  border: 1px solid #EAE5DC;
+  border-radius: 13px;
+  transition: 0.2s;
+
+  &:hover {
+    border-color: #D9B77F;
+    box-shadow: 0 5px 16px rgba(23, 43, 67, 0.045);
+  }
+}
+
+.material-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pack-button {
+  padding: 10px 13px;
+  border: none;
+  border-radius: 8px;
+  background: #172B43;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
+
+  span {
+    color: #F1BB72;
+    margin-left: 5px;
+  }
+
+  &:hover {
+    background: #29445F;
+  }
+}
+
+.delete-button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #F0DEDA;
+  border-radius: 8px;
+  background: #FFF7F5;
+  color: #B75C50;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #F8E3DF;
+  }
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+  .upload-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .upload-info {
+    padding: 25px;
+  }
+
+  .upload-info h2 br {
+    display: none;
+  }
+}
+
+/* TELEFON */
+
+@media (max-width: 600px) {
+  .upload-page {
+    padding: 5px 0 30px;
+  }
+
+  .back-button {
+    margin-bottom: 24px;
+  }
+
+  .page-heading {
+    margin-bottom: 25px;
+  }
+
+  .page-heading h1 {
+    font-size: 32px;
+  }
+
+  .upload-card {
+    padding: 19px;
+  }
+
+  .file-area {
+    padding: 23px 12px;
+  }
+
+  .materials-section {
+    margin-top: 35px;
+  }
+
+  .materials-heading {
+    align-items: flex-start;
+  }
+
+  .materials-heading h2 {
+    font-size: 20px;
+  }
+
+  .material-item {
+    flex-wrap: wrap;
+    padding: 13px;
+  }
+
+  .material-info {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .material-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .pack-button {
+    flex: 1;
+  }
+
+  .upload-info {
+    padding: 24px 20px;
+  }
+}

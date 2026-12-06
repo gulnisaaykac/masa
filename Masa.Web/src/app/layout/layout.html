@@ -1,0 +1,144 @@
+
+<div class="app-layout">
+
+  <!-- MOBİL MENÜ ARKA PLANI -->
+  @if (menuOpen) {
+    <button
+      class="sidebar-overlay"
+      type="button"
+      aria-label="Menüyü kapat"
+      (click)="closeMenu()">
+    </button>
+  }
+
+  <!-- SOL MENÜ -->
+  <aside class="sidebar" [class.sidebar-open]="menuOpen">
+
+    <a routerLink="/today" class="brand" (click)="closeMenu()">
+      <span class="brand-icon">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path
+            d="M24 9C19 4 11 8 12 15C5 17 7 27 13 29C10 36 18 42 24 37"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"/>
+          <path
+            d="M24 9C29 4 37 8 36 15C43 17 41 27 35 29C38 36 30 42 24 37"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"/>
+          <path
+            d="M24 9V38M16 17L22 21M32 17L26 21M15 29L22 27M33 29L26 27"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"/>
+        </svg>
+      </span>
+
+      <span class="brand-name">masa<span>.</span></span>
+    </a>
+
+    <div class="menu-title">ÇALIŞMA ALANIN</div>
+
+    <nav class="menu">
+
+      <a
+        routerLink="/today"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="menu-item"
+        (click)="closeMenu()">
+        <span class="menu-icon">⌂</span>
+        <span>Bugün</span>
+      </a>
+
+      <a
+        routerLink="/courses"
+        routerLinkActive="active"
+        class="menu-item"
+        (click)="closeMenu()">
+        <span class="menu-icon">▤</span>
+        <span>Derslerim</span>
+      </a>
+
+      <a
+        routerLink="/upload"
+        routerLinkActive="active"
+        class="menu-item"
+        (click)="closeMenu()">
+        <span class="menu-icon">▧</span>
+        <span>PDF'lerim</span>
+      </a>
+
+      <a
+        routerLink="/calendar"
+        routerLinkActive="active"
+        class="menu-item"
+        (click)="closeMenu()">
+        <span class="menu-icon">▦</span>
+        <span>Takvimim</span>
+      </a>
+
+
+    </nav>
+
+    <div class="sidebar-note">
+      <span class="note-line"></span>
+      <p>Her gün küçük bir adım.</p>
+      <strong>Büyük bir gelişim.</strong>
+    </div>
+
+    <!-- ALT KULLANICI ALANI -->
+    <div class="sidebar-bottom">
+
+      <div class="user-avatar">Ö</div>
+
+      <div class="user-info">
+        <strong>Öğrenci</strong>
+        <span>Masa hesabı</span>
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()"
+        title="Çıkış Yap">
+        <span class="logout-icon">↪</span>
+        <span>Çıkış Yap</span>
+      </button>
+
+    </div>
+
+  </aside>
+
+  <!-- ANA İÇERİK -->
+  <main class="main-area">
+
+    <header class="topbar">
+
+      <button
+        type="button"
+        class="mobile-menu-button"
+        (click)="toggleMenu()"
+        aria-label="Menüyü aç">
+        ☰
+      </button>
+
+      <div class="topbar-title">
+        Öğrenme alanın
+      </div>
+
+      <div class="topbar-right">
+        <span class="welcome-dot"></span>
+        <span class="welcome-text">Masa'ya hoş geldin</span>
+      </div>
+
+    </header>
+
+    <section class="content-area">
+      <router-outlet />
+    </section>
+
+  </main>
+
+</div>

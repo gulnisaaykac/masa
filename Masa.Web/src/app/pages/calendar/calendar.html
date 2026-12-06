@@ -1,0 +1,181 @@
+
+<div class="calendar-page">
+
+  <button type="button" class="back-button" (click)="goBack()">
+    <span>←</span> Geri
+  </button>
+
+  <div class="page-heading">
+    <div>
+      <span class="heading-label">MASA / PLANLAMA</span>
+      <h1>Çalışma <span>takvimin.</span></h1>
+      <p>Hedeflerini planla, görevlerini takip et ve ilerlemeni gör.</p>
+    </div>
+  </div>
+
+  <div class="calendar-layout">
+
+    <div class="calendar-card">
+
+      <div class="calendar-top">
+        <div>
+          <span class="calendar-label">PLANLAMA ALANI</span>
+          <h2>{{ monthYear }}</h2>
+        </div>
+
+        <div class="month-controls">
+          <button type="button" (click)="previousMonth()" aria-label="Önceki ay">
+            ‹
+          </button>
+          <button type="button" (click)="nextMonth()" aria-label="Sonraki ay">
+            ›
+          </button>
+        </div>
+      </div>
+
+      <div class="calendar-grid">
+
+        <div class="day-name">Pzt</div>
+        <div class="day-name">Sal</div>
+        <div class="day-name">Çar</div>
+        <div class="day-name">Per</div>
+        <div class="day-name">Cum</div>
+        <div class="day-name weekend">Cmt</div>
+        <div class="day-name weekend">Paz</div>
+
+        @for (day of days; track $index) {
+          @if (day === null) {
+            <div class="calendar-day empty"></div>
+          } @else {
+            <button
+              type="button"
+              class="calendar-day"
+              [class.selected]="selectedDate?.getDate() === day && selectedDate?.getMonth() === currentDate.getMonth() && selectedDate?.getFullYear() === currentDate.getFullYear()"
+              (click)="selectDay(day)">
+              {{ day }}
+            </button>
+          }
+        }
+
+      </div>
+
+      <div class="calendar-footer">
+        <span class="legend-dot"></span>
+        <span>Seçili gün</span>
+        <span class="calendar-tip">Görevlerini görmek için bir gün seç.</span>
+      </div>
+
+    </div>
+
+    <div class="task-panel">
+
+      @if (selectedDate) {
+
+        <div class="task-panel-header">
+          <span class="calendar-label">GÜNLÜK PLAN</span>
+
+          <h2>
+            {{ selectedDate.getDate() }}
+            {{ monthNames[selectedDate.getMonth()] }}
+          </h2>
+
+          <p>{{ selectedDate.getFullYear() }}</p>
+        </div>
+
+        <div class="task-section">
+
+          <h3>Bugünün görevleri</h3>
+          <p class="task-description">Yapılacaklarını buraya ekle.</p>
+
+          <div class="task-input">
+            <input
+              type="text"
+              placeholder="Yeni görev yaz..."
+              [(ngModel)]="newTask"
+              (keyup.enter)="addTask()"
+            />
+
+            <button type="button" (click)="addTask()" aria-label="Görev ekle">
+              +
+            </button>
+          </div>
+
+          @if (selectedTasks.length > 0) {
+
+            <div class="task-list">
+
+              @for (task of selectedTasks; track $index) {
+                <div class="task-item">
+
+                  <button
+                    type="button"
+                    class="task-text"
+                    [class.completed-task]="task.completed"
+                    (click)="toggleTask(task)">
+
+                    <span class="task-check">
+                      @if (task.completed) {
+                        ✓
+                      }
+                    </span>
+
+                    <span class="task-name">{{ task.text }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-task-btn"
+                    (click)="deleteTask(task)"
+                    aria-label="Görevi sil">
+                    ×
+                  </button>
+
+                </div>
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="no-tasks">
+              <div class="no-tasks-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.5" stroke-linecap="round"
+                     stroke-linejoin="round">
+                  <path d="M8 3h8l4 4v14H4V3z"/>
+                  <path d="M8 12h8M8 16h5M16 3v5h4"/>
+                </svg>
+              </div>
+
+              <h4>Henüz görev yok</h4>
+              <p>Bu güne ait ilk görevini ekleyerek başlayabilirsin.</p>
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="task-empty">
+          <div class="task-empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.5" stroke-linecap="round"
+                 stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="16" rx="2"/>
+              <path d="M16 3v4M8 3v4M3 10h18"/>
+              <path d="m9 15 2 2 4-4"/>
+            </svg>
+          </div>
+
+          <h3>Gününü planlamaya başla</h3>
+          <p>Takvimden bir tarih seçerek o güne ait görevlerini görüntüleyebilir ve yeni görevler ekleyebilirsin.</p>
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</div>

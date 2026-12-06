@@ -1,0 +1,296 @@
+
+<div class="today-page">
+
+  <!-- ÜST ALAN -->
+  <div class="top-bar">
+    <button type="button" class="back-button" (click)="goBack()">
+      <span>←</span>
+      Geri
+    </button>
+
+    <span class="page-label">MASA <span>/</span> ANA SAYFA</span>
+  </div>
+
+  <!-- KARŞILAMA ALANI -->
+  <section class="welcome-section">
+
+    <div class="welcome-content">
+      <span class="welcome-label">{{ todayDate }}</span>
+      <span class="welcome-overline">BUGÜNÜN ÖĞRENME ALANI</span>
+
+      <h1>
+        Bugün kendin için
+        <span>bir adım at.</span>
+      </h1>
+
+      <p>
+        Küçük adımlar, büyük gelişimlerin başlangıcıdır.
+        Bugünkü çalışma alanın seni bekliyor.
+      </p>
+
+      <a routerLink="/courses" class="welcome-button">
+        Derslerime git
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="welcome-art" aria-hidden="true">
+      <div class="art-orbit orbit-one"></div>
+      <div class="art-orbit orbit-two"></div>
+      <div class="art-orbit orbit-three"></div>
+
+   <div class="art-core">
+  <svg class="core-icon" viewBox="0 0 64 64" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <path d="M31 13C27 8 19 10 18 17C10 17 8 26 13 31C8 37 12 46 19 46C20 53 28 55 32 49V15"
+          stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M33 13C37 8 45 10 46 17C54 17 56 26 51 31C56 37 52 46 45 46C44 53 36 55 32 49V15"
+          stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 22C25 22 26 27 26 30M14 32C19 29 23 32 24 36M21 45C26 44 29 40 29 36M44 22C39 22 38 27 38 30M50 32C45 29 41 32 40 36M43 45C38 44 35 40 35 36"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round"/>
+    <path d="M32 14V49" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round"/>
+  </svg>
+</div>
+      <span class="art-spark spark-one">✧</span>
+      <span class="art-spark spark-two">✦</span>
+      <span class="art-dot dot-one"></span>
+      <span class="art-dot dot-two"></span>
+
+      <div class="art-caption">
+        <span class="caption-line"></span>
+        <span>LEARN · GROW · REPEAT</span>
+      </div>
+    </div>
+
+    <div class="hero-index">01 / MASA</div>
+
+  </section>
+
+  <!-- İSTATİSTİKLER -->
+  <section class="stats-grid">
+
+    <div class="stat-card stat-card-main">
+      <div class="stat-top">
+        <span class="stat-label">AKADEMİK ALANIN</span>
+
+      </div>
+
+      <div class="stat-bottom">
+        <div class="stat-icon navy-icon">▤</div>
+
+        <div class="stat-info">
+          <span>Toplam ders</span>
+          <h2>{{ courseCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-accent"></div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">ÖĞRENME</span>
+
+      </div>
+
+      <div class="stat-bottom">
+        <div class="stat-icon gold-icon">✦</div>
+
+        <div class="stat-info">
+          <span>Çalışılan konu</span>
+          <h2>0</h2>
+        </div>
+      </div>
+
+      <div class="stat-accent"></div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">GÜNLÜK PLAN</span>
+
+      </div>
+
+      <div class="stat-bottom">
+        <div class="stat-icon cream-icon">◷</div>
+
+        <div class="stat-info">
+          <span>Bugünkü görev</span>
+          <h2>{{ todayTaskCount }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-accent"></div>
+    </div>
+
+  </section>
+
+  <!-- ANA İÇERİK -->
+  <div class="dashboard-grid">
+
+    <!-- GÜNLÜK PLAN -->
+    <section class="plan-panel">
+
+      <div class="panel-heading">
+        <div>
+          <span class="section-label">BUGÜNÜN AKIŞI</span>
+          <h2>Çalışma planın</h2>
+          <p>Bugün için planladığın çalışmalar.</p>
+        </div>
+      </div>
+
+      @if (todayTasks.length > 0) {
+
+        <div class="task-list">
+
+          @for (task of todayTasks; track $index) {
+            <div class="task-item" [class.task-completed]="task.completed">
+
+              <button
+                type="button"
+                class="task-check"
+                [class.checked]="task.completed"
+                [attr.aria-pressed]="task.completed"
+                [attr.aria-label]="task.completed ? 'Görevi tamamlanmadı olarak işaretle' : 'Görevi tamamlandı olarak işaretle'"
+                (click)="toggleTask(task)">
+                <span>{{ task.completed ? '✓' : '' }}</span>
+              </button>
+
+              <div class="task-content">
+                <button
+                  type="button"
+                  class="task-text"
+                  [class.completed-task]="task.completed"
+                  (click)="toggleTask(task)">
+                  {{ task.text }}
+                </button>
+
+                <span class="task-status">
+                  {{ task.completed ? 'Tamamlandı' : 'Devam ediyor' }}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="delete-task-btn"
+                (click)="deleteTask(task)"
+                aria-label="Görevi sil">
+                ×
+              </button>
+
+            </div>
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="empty-plan">
+
+       <div class="empty-illustration">
+  <div class="empty-ring ring-one"></div>
+  <div class="empty-ring ring-two"></div>
+
+  <svg viewBox="0 0 48 48" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 13C18 9 10 11 7 13V36C13 33 19 33 24 37"
+          stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 13C30 9 38 11 41 13V36C35 33 29 33 24 37"
+          stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 13V37"
+          stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round"/>
+  </svg>
+</div>
+          <span class="empty-overline">YENİ BİR BAŞLANGIÇ</span>
+
+          <h3>Bugün için henüz bir plan yok.</h3>
+
+          <p>
+            Takvimine görev ekleyerek kendi çalışma akışını oluşturabilirsin.
+          </p>
+
+          <a routerLink="/calendar" class="calendar-link">
+            <span>＋</span>
+            Takvime git
+            <span class="link-arrow">↗</span>
+          </a>
+
+        </div>
+
+      }
+
+    </section>
+
+    <!-- HIZLI İŞLEMLER -->
+    <aside class="quick-panel">
+
+      <div class="quick-heading">
+        <span class="section-label">KISAYOLLAR</span>
+        <h2>Hızlı işlemler</h2>
+        <p>İhtiyacın olan her şey bir adım uzağında.</p>
+      </div>
+
+      <div class="quick-actions">
+
+        <a routerLink="/upload" class="action-card action-pdf">
+          <div class="action-icon">↑</div>
+
+          <div class="action-content">
+            <h3>PDF yükle</h3>
+            <p>Materyallerini ekle.</p>
+          </div>
+
+          <span class="action-arrow">↗</span>
+        </a>
+
+        <a routerLink="/courses" class="action-card action-course">
+          <div class="action-icon">▤</div>
+
+          <div class="action-content">
+            <h3>Ders ekle</h3>
+            <p>Derslerini düzenle.</p>
+          </div>
+
+          <span class="action-arrow">↗</span>
+        </a>
+
+        <a routerLink="/calendar" class="action-card action-calendar">
+          <div class="action-icon">▦</div>
+
+          <div class="action-content">
+            <h3>Takvimi görüntüle</h3>
+            <p>Planlarını takip et.</p>
+          </div>
+
+          <span class="action-arrow">↗</span>
+        </a>
+
+      </div>
+
+      <div class="quick-note">
+        <span class="note-symbol">✦</span>
+
+        <div>
+          <strong>Kendine zaman ayır.</strong>
+          <p>Her gün biraz ilerlemek yeterli.</p>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- ALT BİLGİ -->
+  <div class="page-footer">
+    <span>MASA</span>
+    <span>Öğrenmeye devam et. ✦</span>
+  </div>
+
+</div>

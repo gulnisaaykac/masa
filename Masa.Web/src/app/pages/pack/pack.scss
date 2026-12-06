@@ -1,0 +1,792 @@
+
+:host {
+  display: block;
+  background: #f8f5ee;
+  min-height: 100%;
+}
+
+.pack-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 38px 60px;
+  color: #172b43;
+}
+
+/* GERİ BUTONU */
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 17px;
+  margin-bottom: 25px;
+  background: #fff;
+  color: #172b43;
+  border: 1px solid #e8e2d7;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #f1eadf;
+    transform: translateX(-3px);
+  }
+}
+
+/* BAŞLIK */
+
+.page-header {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 220px;
+  padding: 36px 42px;
+  margin-bottom: 30px;
+  border-radius: 22px;
+  background: #172b43;
+  color: #fff;
+
+  h1 {
+    margin: 12px 0 8px;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 750;
+    letter-spacing: -1.2px;
+  }
+
+  p {
+    color: #d1d9e1;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+
+.header-content {
+  position: relative;
+  z-index: 2;
+  max-width: 75%;
+}
+
+.header-label {
+  color: #e3ae65;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.pdf-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 25px;
+  padding: 12px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+
+  .pdf-icon {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #d99a45;
+    color: #172b43;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  span {
+    color: #cbd5df;
+    font-size: 11px;
+  }
+
+  strong {
+    overflow-wrap: anywhere;
+    color: #fff;
+    font-size: 13px;
+  }
+}
+
+
+
+.loading-message,
+.error-message {
+  position: relative;
+  z-index: 2;
+  margin-top: 12px;
+}
+
+.error-message {
+  color: #ffc3b8 !important;
+}
+
+/* GENEL BÖLÜM */
+
+.section-card {
+  padding: 30px;
+  margin-bottom: 24px;
+  border: 1px solid #eae5dc;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(23, 43, 67, 0.035);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+
+  h2 {
+    margin: 4px 0 5px;
+    color: #172b43;
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+  }
+
+  p {
+    margin: 0;
+    color: #84909b;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.heading-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #f8f1e6;
+  color: #b77a2c;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.section-eyebrow {
+  color: #b18143;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+/* ÖZET */
+
+.summary-content {
+  padding: 23px 25px;
+  border-left: 3px solid #d99a45;
+  border-radius: 0 12px 12px 0;
+  background: #faf8f3;
+}
+
+.summary-text {
+  margin: 0;
+  color: #566270;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+/* TERİMLER */
+
+.terms-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.term-item {
+  display: flex;
+  gap: 13px;
+  padding: 19px;
+  border: 1px solid #eee9e0;
+  border-radius: 13px;
+  background: #fcfbf8;
+  transition: 0.2s;
+
+  &:hover {
+    border-color: #e0bd8b;
+    transform: translateY(-2px);
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    color: #172b43;
+    font-size: 15px;
+    font-weight: 750;
+  }
+
+  p {
+    margin: 0;
+    color: #75808c;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+}
+
+.term-indicator {
+  width: 4px;
+  min-width: 4px;
+  align-self: stretch;
+  border-radius: 5px;
+  background: #d99a45;
+}
+
+/* FLASH KARTLAR */
+
+.flashcard-section {
+  background: linear-gradient(145deg, #fff 0%, #fbf9f4 100%);
+}
+
+.flashcard-area {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.card-topline {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.card-counter,
+.card-total {
+  color: #75808c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.card-counter {
+  color: #b18143;
+}
+
+.card-progress {
+  height: 6px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eee9df;
+}
+
+.card-progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: #d99a45;
+  transition: width 0.3s ease;
+}
+
+.flashcard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 275px;
+  padding: 35px;
+  border: 1px solid #e2c18f;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #172b43, #263f5b);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 13px 30px rgba(23, 43, 67, 0.15);
+  }
+}
+
+.card-content {
+  max-width: 520px;
+  text-align: center;
+
+  p {
+    margin: 25px 0;
+    color: #fff;
+    font-size: clamp(19px, 3vw, 25px);
+    font-weight: 650;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+}
+
+.card-label {
+  display: inline-block;
+  padding: 7px 15px;
+  border: 1px solid rgba(217, 154, 69, 0.45);
+  border-radius: 20px;
+  color: #e5b773;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.flip-hint {
+  color: #c5ced7;
+  font-size: 12px;
+}
+
+.card-progress-text {
+  margin: 15px 0;
+  color: #84909b;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.review-hint {
+  margin-top: 15px;
+  color: #929ba5;
+  font-size: 12px;
+  text-align: center;
+}
+
+.review-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 22px;
+
+  button {
+    min-width: 150px;
+    padding: 14px 22px;
+    border: none;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+
+    span {
+      margin-right: 6px;
+      font-size: 17px;
+    }
+  }
+}
+
+.again-button {
+  background: #f3e9d9;
+  color: #805b2d;
+}
+
+.known-button {
+  background: #172b43;
+  color: #fff;
+
+  &:hover {
+    background: #294663;
+  }
+}
+
+/* QUIZ */
+
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  color: #84909b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.quiz-score {
+  color: #b18143;
+}
+
+.quiz-progress {
+  height: 7px;
+  margin-bottom: 27px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eee9df;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: #d99a45;
+  transition: width 0.3s ease;
+}
+
+.question-box {
+  padding: 23px;
+  margin-bottom: 18px;
+  border: 1px solid #eee8de;
+  border-radius: 13px;
+  background: #faf8f3;
+}
+
+.question-label {
+  color: #b18143;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.question-text {
+  margin: 12px 0 0;
+  color: #172b43;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 17px;
+  border: 1px solid #e8e5df;
+  border-radius: 12px;
+  background: #fff;
+  color: #465361;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: #d6b17d;
+    background: #fcfaf6;
+  }
+
+  &.selected {
+    border-color: #d99a45;
+    background: #faf3e8;
+  }
+
+  &.correct {
+    border: 2px solid #3b9972;
+    background: #eef8f2;
+    color: #26734f;
+  }
+
+  &.wrong {
+    border: 2px solid #d56b61;
+    background: #fff2ef;
+    color: #a3453e;
+  }
+}
+
+.option-letter {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #f3f0e9;
+  color: #172b43;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.option.correct .option-letter {
+  background: #3b9972;
+  color: #fff;
+}
+
+.option.wrong .option-letter {
+  background: #d56b61;
+  color: #fff;
+}
+
+.option-text {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.explanation {
+  padding: 17px 19px;
+  margin-top: 18px;
+  border-left: 3px solid #d99a45;
+  border-radius: 0 12px 12px 0;
+  background: #faf7f0;
+
+  p {
+    margin: 0;
+    color: #697481;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .explanation-title {
+    margin-bottom: 6px;
+    color: #172b43;
+    font-weight: 800;
+  }
+}
+
+.quiz-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 23px;
+
+  button {
+    min-height: 45px;
+    padding: 12px 19px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.check-button {
+  background: #f3e9d9;
+  color: #805b2d;
+}
+
+.next-button {
+  background: #172b43;
+  color: #fff;
+}
+
+/* SONUÇ EKRANLARI */
+
+.quiz-result {
+  padding: 32px 20px;
+  text-align: center;
+
+  h3 {
+    margin: 13px 0 8px;
+    color: #172b43;
+    font-size: 23px;
+  }
+
+  p {
+    color: #84909b;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  > button {
+    padding: 13px 24px;
+    border: none;
+    border-radius: 10px;
+    background: #172b43;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.result-symbol {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #f6eddd;
+  color: #b18143;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.result-stats {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  margin: 25px 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  strong {
+    color: #172b43;
+    font-size: 27px;
+  }
+
+  span {
+    color: #84909b;
+    font-size: 12px;
+  }
+}
+
+.result-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
+  margin: 24px auto;
+  border: 6px solid #d99a45;
+  border-radius: 50%;
+  background: #faf5eb;
+  color: #172b43;
+
+  strong {
+    font-size: 33px;
+    font-weight: 850;
+  }
+
+  span {
+    color: #84909b;
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+/* BOŞ VE HATA DURUMLARI */
+
+.empty-message,
+.quiz-empty {
+  padding: 20px;
+  border-radius: 12px;
+  background: #faf8f3;
+  color: #84909b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.quiz-empty {
+  background: #fff6ec;
+  color: #a66b2e;
+}
+
+/* FLASH KARTLAR SAYFASINA GEÇİŞ */
+
+.study-cards-button {
+  display: block;
+  width: fit-content;
+  margin: 25px auto 0;
+  padding: 13px 22px;
+  border: 1px solid #d99a45;
+  border-radius: 10px;
+  background: transparent;
+  color: #805b2d;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #f8f1e6;
+    transform: translateY(-2px);
+  }
+}
+
+/* MOBİL UYUMLULUK */
+
+@media (max-width: 700px) {
+  .pack-page {
+    padding: 20px 16px 40px;
+  }
+
+  .page-header {
+    min-height: 190px;
+    padding: 27px 24px;
+  }
+
+  .header-content {
+    max-width: 100%;
+  }
+
+
+
+  .section-card {
+    padding: 22px 18px;
+  }
+
+  .section-heading {
+    gap: 12px;
+
+    h2 {
+      font-size: 18px;
+    }
+
+    p {
+      font-size: 12px;
+    }
+  }
+
+  .terms-list {
+    grid-template-columns: 1fr;
+  }
+
+  .flashcard {
+    min-height: 240px;
+    padding: 24px 18px;
+  }
+
+  .review-buttons {
+    button {
+      min-width: 0;
+      flex: 1;
+      padding: 13px 10px;
+    }
+  }
+
+  .quiz-actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .page-header {
+    padding: 23px 18px;
+  }
+
+  .pdf-info {
+    padding: 10px;
+  }
+
+  .heading-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .option {
+    padding: 12px;
+  }
+}

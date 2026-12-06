@@ -1,0 +1,244 @@
+
+<div class="upload-page">
+
+  <button type="button" class="back-button" (click)="goBack()">
+    <span>←</span> Geri
+  </button>
+
+  <header class="page-heading">
+    <div class="heading-overline">
+      <span class="heading-line"></span>
+      ÖĞRENME ALANIN
+    </div>
+
+    <h1>PDF'lerini <span>yükle.</span></h1>
+
+    <p>
+      Ders notlarını yükle, Masa senin için
+      kişisel çalışma materyalleri hazırlasın.
+    </p>
+  </header>
+
+  <div class="upload-layout">
+
+    <!-- PDF YÜKLEME ALANI -->
+    <section class="upload-card">
+
+      <div class="card-heading">
+        <div class="heading-icon">↑</div>
+
+        <div>
+          <h2>Yeni PDF yükle</h2>
+          <p>Çalışmak istediğin dersin notlarını ekle.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="course">Dersini seç</label>
+
+        <select
+          id="course"
+          [(ngModel)]="selectedCourseId"
+          (change)="loadMaterials()">
+
+          <option [ngValue]="null">Ders seçiniz</option>
+
+          <option *ngFor="let course of courses" [ngValue]="course.id">
+            {{ course.name }}
+          </option>
+
+        </select>
+      </div>
+
+      <div class="file-area">
+
+        <div class="file-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path
+              d="M14 5H28L38 15V39C38 41.2 36.2 43 34 43H14C11.8 43 10 41.2 10 39V9C10 6.8 11.8 5 14 5Z"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linejoin="round"/>
+            <path
+              d="M27 5V16H38M17 27H31M17 33H29"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <h3>PDF dosyanı buraya ekle</h3>
+
+        <p>Bilgisayarından bir ders notu seç.</p>
+
+        <label for="pdfFile" class="file-select-button">
+          Dosya Seç
+        </label>
+
+        <input
+          id="pdfFile"
+          type="file"
+          accept=".pdf,application/pdf"
+          (change)="onFileSelected($event)"
+        />
+
+        <span class="file-limit">
+          PDF formatı · En fazla 20 MB
+        </span>
+
+      </div>
+
+      <div class="selected-file" *ngIf="selectedFile">
+        <div class="selected-file-icon">PDF</div>
+
+        <div class="selected-file-info">
+          <strong>{{ selectedFile.name }}</strong>
+          <span>Dosya yüklemeye hazır</span>
+        </div>
+
+        <span class="file-check">✓</span>
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="error-message" *ngIf="courses.length === 0">
+        Henüz ders eklemediniz. Önce Derslerim sayfasından ders ekleyin.
+      </div>
+
+      <button
+        class="upload-button"
+        type="button"
+        (click)="uploadFile()"
+        [disabled]="isLoading">
+
+        <span>{{ isLoading ? 'Kaydediliyor...' : 'PDF Yükle' }}</span>
+        <span class="button-arrow" *ngIf="!isLoading">→</span>
+
+      </button>
+
+      <div class="success-message" *ngIf="successMessage">
+        <span>✓</span>
+        {{ successMessage }}
+      </div>
+
+    </section>
+
+    <!-- BİLGİ ALANI -->
+    <aside class="upload-info">
+
+      <div class="info-decoration"></div>
+
+      <span class="info-label">MASA İLE ÖĞREN</span>
+
+      <h2>Notlarından<br />daha fazlasını<br /><span>oluştur.</span></h2>
+
+      <p>
+        Yüklediğin PDF'ler üzerinden sana özel
+        özetler, kavramlar ve çalışma kartları hazırlanır.
+      </p>
+
+      <div class="info-divider"></div>
+
+      <div class="info-feature">
+        <span class="feature-number">01</span>
+        <div>
+          <strong>PDF'ni yükle</strong>
+          <p>Ders notlarını sisteme ekle.</p>
+        </div>
+      </div>
+
+      <div class="info-feature">
+        <span class="feature-number">02</span>
+        <div>
+          <strong>Çalışma paketini aç</strong>
+          <p>PDF'ne ait materyallerine ulaş.</p>
+        </div>
+      </div>
+
+      <div class="info-feature">
+        <span class="feature-number">03</span>
+        <div>
+          <strong>Öğrenmeye başla</strong>
+          <p>Kendi çalışma düzenini oluştur.</p>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- YÜKLENEN PDF'LER -->
+  <section class="materials-section">
+
+    <div class="materials-heading">
+      <div>
+        <div class="heading-overline">
+          <span class="heading-line"></span>
+          KÜTÜPHANEN
+        </div>
+
+        <h2>Yüklenen PDF'ler</h2>
+        <p>Derslerine eklediğin çalışma dosyaları.</p>
+      </div>
+
+      <div class="materials-count">
+        {{ materials.length }} DOSYA
+      </div>
+    </div>
+
+    <div class="materials-empty" *ngIf="selectedCourseId === null">
+      <span class="empty-icon">▤</span>
+      <strong>Önce bir ders seç</strong>
+      <p>Yüklediğin PDF'leri görmek için yukarıdan dersini seç.</p>
+    </div>
+
+    <div
+      class="materials-empty"
+      *ngIf="selectedCourseId !== null && materials.length === 0">
+
+      <span class="empty-icon">▧</span>
+      <strong>Henüz PDF eklenmemiş</strong>
+      <p>Bu derse ilk PDF dosyanı yükleyebilirsin.</p>
+
+    </div>
+
+    <div class="materials-list" *ngIf="materials.length > 0">
+
+      <div class="material-item" *ngFor="let material of materials">
+
+        <div class="material-file-icon">PDF</div>
+
+        <div class="material-info">
+          <strong>{{ material.name }}</strong>
+          <span>Ders materyali</span>
+        </div>
+
+        <div class="material-actions">
+
+          <button
+            type="button"
+            class="pack-button"
+            (click)="openPack(material)">
+            Çalışma Paketi <span>→</span>
+          </button>
+
+          <button
+            type="button"
+            class="delete-button"
+            (click)="deleteMaterial(material)"
+            title="PDF'yi sil">
+            ×
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

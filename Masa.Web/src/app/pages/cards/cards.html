@@ -1,0 +1,84 @@
+
+<div class="cards-page">
+  <button type="button" class="back-button" (click)="goBack()">
+  ← Geri
+</button>
+  <header class="page-header">
+
+<div class="material-selector">
+  <label for="material">Çalışmak istediğin PDF'yi seç:</label>
+
+  <select
+    id="material"
+    [value]="selectedMaterialId ?? ''"
+    (change)="selectMaterial(+$any($event.target).value)"
+  >
+    <option value="" disabled>PDF seç</option>
+    <option *ngFor="let material of materials" [value]="material.id">
+      {{ material.name }}
+    </option>
+  </select>
+
+  <p *ngIf="loadingMaterials">PDF'ler yükleniyor...</p>
+  <p *ngIf="!loadingMaterials && materials.length === 0">
+    Henüz yüklenmiş PDF bulunmuyor.
+  </p>
+  <p *ngIf="selectedMaterial">
+    Seçilen dosya: {{ selectedMaterial.name }}
+  </p>
+</div>
+
+    <h1>Bilgi Kartları</h1>
+    <p>Öğrendiklerini kartları çevirerek tekrar et.</p>
+  </header>
+
+  <section class="cards-container" *ngIf="!isFinished && currentCard; else finished">
+    <div class="card-progress">
+      <span>Kart {{ activeCardIndex + 1 }} / {{ cards.length }}</span>
+      <span>{{ showCardBack ? 'Cevap' : 'Soru' }}</span>
+    </div>
+
+    <div class="flashcard" (click)="flipCard()">
+      <span class="card-label">
+        {{ showCardBack ? 'CEVAP' : 'SORU' }}
+      </span>
+
+      <h2>{{ showCardBack ? currentCard.back : currentCard.front }}</h2>
+
+      <p>Kartı çevirmek için tıkla</p>
+    </div>
+
+    <div class="card-controls" *ngIf="!showCardBack">
+      <button type="button" (click)="flipCard()">
+        Cevabı Gör
+      </button>
+    </div>
+
+    <div class="review-buttons" *ngIf="showCardBack">
+      <button type="button" class="again-button" (click)="reviewCard(false)">
+        Yine
+      </button>
+
+      <button type="button" class="known-button" (click)="reviewCard(true)">
+        Bildim
+      </button>
+    </div>
+
+    <div class="card-stats">
+      <span>Bildiklerim: {{ knownCount }}</span>
+      <span>Tekrar edeceklerim: {{ againCount }}</span>
+    </div>
+  </section>
+
+  <ng-template #finished>
+    <section class="cards-container cards-result">
+      <h2>Kartlar Tamamlandı!</h2>
+      <p>Bildiklerin: {{ knownCount }}</p>
+      <p>Tekrar edeceklerin: {{ againCount }}</p>
+
+      <button type="button" (click)="restartCards()">
+        Yeniden Başla
+      </button>
+    </section>
+  </ng-template>
+</div>

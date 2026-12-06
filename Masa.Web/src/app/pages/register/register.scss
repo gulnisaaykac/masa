@@ -1,0 +1,903 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.register-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f8f5ee;
+  font-family: Roboto, sans-serif;
+}
+
+/* SOL ALAN */
+
+.illustration-section {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 42px 9%;
+  background: #172b43;
+  color: #fff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #d99a45;
+  font-size: 22px;
+}
+
+.welcome-content {
+  width: 100%;
+  max-width: 490px;
+  margin: 30px auto;
+}
+
+.eyebrow,
+.card-label {
+  color: #d99a45;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.welcome-content h1 {
+  margin: 18px 0;
+  font-size: clamp(35px, 4vw, 52px);
+  line-height: 1.15;
+  letter-spacing: -1.7px;
+}
+
+.welcome-content h1 span {
+  color: #e4b66e;
+}
+
+.welcome-content p {
+  max-width: 390px;
+  color: #c2ccd6;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* İLLÜSTRASYON */
+
+.learning-illustration {
+  position: relative;
+  height: 300px;
+  margin-top: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 50%, #304c68, #1c354f 65%, #172b43);
+}
+
+.illustration-circle {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border: 1px solid rgba(217,154,69,.3);
+  border-radius: 50%;
+}
+
+.circle-one {
+  transform: scale(1.2);
+}
+
+.circle-two {
+  transform: scale(1.65);
+  border-color: rgba(255,255,255,.08);
+}
+
+.book-stack {
+  position: relative;
+  z-index: 2;
+  width: 155px;
+  height: 130px;
+  animation: bookFloat 4s ease-in-out infinite;
+}
+
+.book {
+  position: absolute;
+  width: 125px;
+  height: 27px;
+  left: 15px;
+  border-radius: 6px 10px 10px 6px;
+  box-shadow: 0 7px 15px rgba(0,0,0,.18);
+}
+
+.book-back {
+  bottom: 12px;
+  background: #e1ae61;
+  transform: rotate(-8deg);
+}
+
+.book-middle {
+  bottom: 38px;
+  background: #f8f5ee;
+  transform: rotate(7deg);
+}
+
+.book-front {
+  bottom: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #d99a45;
+  transform: rotate(-4deg);
+}
+
+.book-front span {
+  color: #172b43;
+  font-size: 18px;
+}
+
+.bulb {
+  position: absolute;
+  z-index: 3;
+  top: 38px;
+  right: 90px;
+  width: 62px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: rgba(255,255,255,.12);
+  font-size: 31px;
+  animation: gentleFloat 4s ease-in-out infinite;
+}
+
+.pencil {
+  position: absolute;
+  bottom: 65px;
+  left: 75px;
+  font-size: 31px;
+  transform: rotate(-25deg);
+}
+
+.floating-note {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 13px;
+  background: rgba(255,255,255,.11);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 25px rgba(0,0,0,.12);
+}
+
+.floating-note strong,
+.floating-note small {
+  display: block;
+}
+
+.floating-note strong {
+  color: #fff;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.floating-note small {
+  color: #c2ccd6;
+  font-size: 9px;
+}
+
+.floating-note > span {
+  color: #e5b66e;
+  font-size: 22px;
+}
+
+.note-left {
+  top: 35px;
+  left: 15px;
+}
+
+.note-right {
+  right: 15px;
+  bottom: 30px;
+}
+
+.sparkle {
+  position: absolute;
+  color: #e5b66e;
+  font-size: 22px;
+  animation: sparkle 3s ease-in-out infinite;
+}
+
+.sparkle-one {
+  top: 110px;
+  left: 65px;
+}
+
+.sparkle-two {
+  right: 45px;
+  bottom: 90px;
+  animation-delay: 1s;
+}
+
+.sparkle-three {
+  top: 25px;
+  left: 50%;
+  animation-delay: 1.5s;
+}
+
+.illustration-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #aebbc9;
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.footer-line {
+  width: 30px;
+  height: 2px;
+  background: #d99a45;
+}
+
+/* SAĞ ALAN */
+
+.form-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 25px;
+  background: #f8f5ee;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 455px;
+  padding: 40px;
+  border: 1px solid #eee8dc;
+  border-radius: 25px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(23,43,67,.09);
+  animation: cardAppear .6s ease both;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-decoration {
+  color: #d99a45;
+  font-size: 25px;
+}
+
+.form-heading {
+  margin: 22px 0 25px;
+}
+
+.form-heading h2 {
+  margin: 0 0 9px;
+  color: #172b43;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.form-heading p {
+  margin: 0;
+  color: #858585;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* KAYIT SEKMELERİ */
+
+.register-tabs {
+  display: flex;
+  gap: 7px;
+  padding: 5px;
+  margin-bottom: 23px;
+  border-radius: 12px;
+  background: #f3f0e9;
+}
+
+.register-tabs button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #687586;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.register-tabs button.active {
+  background: #fff;
+  color: #172b43;
+  font-weight: 700;
+  box-shadow: 0 3px 9px rgba(23,43,67,.09);
+}
+
+.register-tabs button span {
+  font-size: 16px;
+}
+
+/* GİRİŞ ALANLARI */
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+.input-group label {
+  margin-bottom: 8px;
+  color: #26384b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #e5e2da;
+  border-radius: 11px;
+  background: #fff;
+  color: #26384b;
+  font-size: 13px;
+  outline: none;
+  transition: .2s;
+}
+
+.input-group input::placeholder {
+  color: #b0b0b0;
+}
+
+.input-group input:focus {
+  border-color: #d99a45;
+  box-shadow: 0 0 0 3px rgba(217,154,69,.13);
+}
+
+/* KAYIT BUTONU */
+
+.register-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 12px;
+  background: #d99a45;
+  color: #172b43;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.register-button:hover {
+  background: #e5ad60;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(217,154,69,.2);
+}
+
+.register-button span {
+  font-size: 20px;
+}
+
+/* ALT ALAN */
+
+.login-text {
+  margin-top: 24px;
+  text-align: center;
+  color: #858585;
+  font-size: 12px;
+}
+
+.login-text a {
+  margin-left: 4px;
+  color: #172b43;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-text a:hover {
+  color: #c88732;
+}
+
+.secure-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 23px;
+  padding-top: 17px;
+  border-top: 1px solid #eeeae2;
+  color: #999;
+  font-size: 11px;
+}
+
+.secure-note span {
+  color: #d99a45;
+}
+
+/* ANİMASYONLAR */
+
+@keyframes bookFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    opacity: .5;
+    transform: scale(.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .illustration-section {
+    padding: 32px 7%;
+  }
+
+  .register-card {
+    padding: 30px;
+  }
+
+  .floating-note {
+    padding: 10px;
+  }
+}
+
+/* MOBİL */
+
+@media (max-width: 700px) {
+  .register-page {
+    grid-template-columns: 1fr;
+  }
+
+  .illustration-section {
+    min-height: 330px;
+    padding: 25px 8%;
+  }
+
+  .welcome-content {
+    margin: 25px auto;
+  }
+
+  .welcome-content h1 {
+    font-size: 34px;
+  }
+
+  .welcome-content p {
+    font-size: 13px;
+  }
+
+  .learning-illustration {
+    height: 220px;
+    margin-top: 20px;
+  }
+
+  .illustration-footer {
+    display: none;
+  }
+
+  .form-section {
+    min-height: 100vh;
+    padding: 25px 16px;
+  }
+
+  .register-card {
+    max-width: 455px;
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 400px) {
+  .register-card {
+    padding: 24px 18px;
+  }
+
+  .form-heading h2 {
+    font-size: 26px;
+  }
+}
+
+/* GİRİŞ EKRANIYLA TASARIM UYUMU */
+
+/* Genel arka plan */
+.register-page {
+  background: #f8f5ee;
+}
+
+/* Sol alan artık lacivert değil */
+.illustration-section {
+  background:
+    radial-gradient(circle at 15% 15%, #f5e5ca 0%, transparent 40%),
+    linear-gradient(135deg, #faf6ed, #f3eee3);
+  color: #172b43;
+}
+
+/* Logo */
+.brand {
+  color: #172b43;
+}
+
+.brand-icon {
+  background: #e2a747;
+}
+
+/* Sol başlık */
+.eyebrow {
+  color: #c88732;
+}
+
+.welcome-content h1 {
+  color: #172b43;
+}
+
+.welcome-content h1 span {
+  color: #d99a45;
+}
+
+.welcome-content p {
+  color: #687586;
+}
+
+/* İllüstrasyon alanı */
+.learning-illustration {
+  background:
+    radial-gradient(circle at 50% 50%, #fff9ed 0%, #f5e9d5 65%, #f1e7d8 100%);
+  border: 1px solid #eadcc7;
+  box-shadow: 0 15px 40px rgba(23,43,67,.06);
+}
+
+.illustration-circle {
+  border-color: rgba(217,154,69,.35);
+}
+
+.circle-two {
+  border-color: rgba(23,43,67,.10);
+}
+
+/* Kitap renkleri */
+.book-back {
+  background: #d99a45;
+}
+
+.book-middle {
+  background: #fff;
+}
+
+.book-front {
+  background: #e5b66e;
+}
+
+/* Küçük bilgi kartları */
+.floating-note {
+  background: rgba(255,255,255,.85);
+  border: 1px solid #eee2d0;
+  box-shadow: 0 8px 25px rgba(23,43,67,.08);
+  backdrop-filter: blur(12px);
+}
+
+.floating-note strong {
+  color: #172b43;
+}
+
+.floating-note small {
+  color: #7c8792;
+}
+
+.floating-note > span {
+  color: #d99a45;
+}
+
+/* Diğer dekorasyonlar */
+.sparkle {
+  color: #d99a45;
+}
+
+.pencil {
+  filter: drop-shadow(0 4px 5px rgba(23,43,67,.10));
+}
+
+/* Alt yazı */
+.illustration-footer {
+  color: #7c8792;
+}
+
+.footer-line {
+  background: #d99a45;
+}
+
+/* Sağ alan */
+.form-section {
+  background: #f8f5ee;
+}
+
+/* Kayıt kartı */
+.register-card {
+  background: #fff;
+  border: 1px solid #eee8dc;
+  box-shadow: 0 18px 55px rgba(23,43,67,.09);
+}
+
+/* Form sekmeleri */
+.register-tabs {
+  background: #f3f0e9;
+}
+
+.register-tabs button.active {
+  background: #fff;
+  color: #172b43;
+}
+
+/* Buton */
+.register-button {
+  background: #e9bd83;
+  color: #172b43;
+}
+
+.register-button:hover {
+  background: #d99a45;
+}
+
+/* Mobilde de aynı açık görünüm */
+@media (max-width: 700px) {
+  .illustration-section {
+    background: #f8f5ee;
+  }
+}
+
+/* EKRANA TAM YERLEŞİM */
+
+
+:host {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  min-height: 620px;
+  margin: 0;
+  padding: 0;
+}
+
+.register-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+
+.illustration-section {
+  min-height: 0;
+  padding: clamp(20px, 3vh, 35px) 8%;
+}
+
+.welcome-content {
+  margin: 15px auto;
+}
+
+.welcome-content h1 {
+  font-size: clamp(32px, 3.5vw, 46px);
+  margin: 12px 0;
+}
+
+.learning-illustration {
+  height: clamp(190px, 30vh, 260px);
+  margin-top: 20px;
+}
+
+.form-section {
+  min-height: 0;
+  padding: 15px 25px;
+  overflow-y: auto;
+}
+
+.register-card {
+  padding: clamp(20px, 3vh, 32px);
+  max-width: 440px;
+}
+
+.form-heading {
+  margin: 14px 0 18px;
+}
+
+.form-heading h2 {
+  font-size: 27px;
+}
+
+.input-group {
+  margin-bottom: 11px;
+}
+
+.input-group input {
+  padding: 11px 14px;
+}
+
+.register-tabs {
+  margin-bottom: 15px;
+}
+
+.register-button {
+  padding: 13px;
+}
+
+.secure-note {
+  margin-top: 15px;
+  padding-top: 12px;
+}
+
+/* Kısa ekranlarda formun taşmasını önle */
+@media (max-height: 760px) and (min-width: 701px) {
+  .register-card {
+    padding: 19px 25px;
+  }
+
+  .form-heading {
+    margin: 10px 0 13px;
+  }
+
+  .form-heading h2 {
+    font-size: 24px;
+  }
+
+  .input-group {
+    margin-bottom: 8px;
+  }
+
+  .input-group input {
+    padding: 10px 13px;
+  }
+
+  .secure-note {
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+
+  .learning-illustration {
+    height: 190px;
+  }
+}
+
+/* Mobilde sayfa kaydırılabilir olsun */
+@media (max-width: 700px) {
+  :host {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .register-page {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    grid-template-columns: 1fr;
+  }
+
+  .illustration-section {
+    min-height: 330px;
+  }
+
+  .form-section {
+    min-height: 100vh;
+    overflow: visible;
+  }
+}
+
+:host {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.register-page,
+.login-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+
+:host {
+  width: 100vw;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+.register-page {
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  grid-template-columns: 1fr 1fr;
+}
+
+.illustration-section,
+.form-section {
+  min-width: 0;
+}
+.success-message {
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: #edf7ef;
+  color: #286b3b;
+  border: 1px solid #c8e6ce;
+  font-size: 14px;
+}
