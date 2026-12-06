@@ -72,6 +72,120 @@ public class PackGenerationRunnerTests
         Assert.Null(result.Validation.Pack);
     }
 
+    [Fact]
+    public async Task Imbalanced_answers_are_balanced_automatically()
+    {
+        var pack = PackValidatorTests.ValidPack();
+
+        foreach (var question in pack["questions"]!.AsArray())
+        {
+            question!["correctChoice"] = "B";
+        }
+
+        var model = new FakeStudyPackModel(pack.ToJsonString());
+        var runner = new PackGenerationRunner(model, _validator);
+
+        var result = await runner.GenerateAsync(
+            "Test prompt",
+            JsonNode.Parse("{}")!,
+            CancellationToken.None);
+
+        Assert.True(result.IsValid, result.Validation.Error);
+        Assert.Single(result.Attempts);
+
+        var questions = result.Validation.Pack!.Questions;
+
+        Assert.Equal(3, questions.Count(q => q.CorrectChoice == "A"));
+        Assert.Equal(3, questions.Count(q => q.CorrectChoice == "B"));
+        Assert.Equal(2, questions.Count(q => q.CorrectChoice == "C"));
+        Assert.Equal(2, questions.Count(q => q.CorrectChoice == "D"));
+
+        foreach (var question in questions)
+        {
+            var correctIndex = Array.IndexOf(
+                new[] { "A", "B", "C", "D" },
+                question.CorrectChoice);
+
+            Assert.Equal("b", question.Choices![correctIndex]);
+        }
+    }
+
+    [Fact]
+    public async Task Shuffled_choice_labels_preserve_the_actual_correct_answer()
+    {
+        var pack = PackValidatorTests.ValidPack();
+
+        foreach (var question in pack["questions"]!.AsArray())
+        {
+            question!["choices"] = new JsonArray(
+                "A) Yanlış seçenek bir",
+                "C) Gerçek doğru cevap",
+                "B) Yanlış seçenek iki",
+                "D) Yanlış seçenek üç");
+
+            question["correctChoice"] = "C";
+        }
+
+        var model = new FakeStudyPackModel(pack.ToJsonString());
+        var runner = new PackGenerationRunner(model, _validator);
+
+        var result = await runner.GenerateAsync(
+            "Test prompt",
+            JsonNode.Parse("{}")!,
+            CancellationToken.None);
+
+        Assert.True(result.IsValid, result.Validation.Error);
+
+        var questions = result.Validation.Pack!.Questions;
+
+        for (var i = 0; i < questions.Count; i++)
+        {
+            var question = questions[i];
+
+            var correctIndex = Array.IndexOf(
+                new[] { "A", "B", "C", "D" },
+                question.CorrectChoice);
+
+            Assert.Equal("Gerçek doğru cevap", RemoveLabel(
+                question.Choices![correctIndex]));
+
+            for (var j = 0; j < 4; j++)
+            {
+                Assert.StartsWith(
+                    $"{new[] { "A", "B", "C", "D" }[j]}) ",
+                    question.Choices[j]);
+            }
+        }
+    }
+
+    [Fact]
+    public void Validator_rejects_choice_labels_that_do_not_match_positions()
+    {
+        var pack = PackValidatorTests.ValidPack();
+
+        var firstQuestion = pack["questions"]![0]!;
+
+        firstQuestion["choices"] = new JsonArray(
+            "A) Birinci seçenek",
+            "C) İkinci seçenek",
+            "B) Üçüncü seçenek",
+            "D) Dördüncü seçenek");
+
+        var result = _validator.Validate(pack.ToJsonString());
+
+        Assert.False(result.IsValid);
+        Assert.Contains("etiketleri", result.Error);
+    }
+
+    private static string RemoveLabel(string value)
+    {
+        var index = value.IndexOf(')');
+
+        return index >= 0
+            ? value[(index + 1)..].Trim()
+            : value;
+    }
+
     private sealed class FakeStudyPackModel(params string[] responses)
         : IStudyPackModel
     {
@@ -103,3 +217,4 @@ public class PackGenerationRunnerTests
         }
     }
 }
+

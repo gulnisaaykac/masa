@@ -24,6 +24,10 @@ public sealed class PackValidator
     private static readonly string[] ChoiceLetters = ["A", "B", "C", "D"];
     private static readonly string[] EventTypes = ["sinav", "teslim"];
 
+    private static readonly Regex ChoicePrefix = new(
+        @"^\s*(?:\(([A-D])\)|([A-D])[\)\.:\-])\s*",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
@@ -126,9 +130,53 @@ public sealed class PackValidator
             if (IsBlank(q.Explanation))
                 return Fail("Soru açıklaması boş.");
 
-            var normalizedChoices = q.Choices
-                .Select(c => Normalize(c!))
-                .ToList();
+            var choiceLabels = new List<string?>();
+            var normalizedChoices = new List<string>();
+
+            foreach (var choice in q.Choices)
+            {
+                var text = choice!;
+                var match = ChoicePrefix.Match(text);
+
+                if (match.Success)
+                {
+                    var label = match.Groups[1].Success
+                        ? match.Groups[1].Value
+                        : match.Groups[2].Value;
+
+                    choiceLabels.Add(label.ToUpperInvariant());
+                    text = text[match.Length..].Trim();
+                }
+                else
+                {
+                    choiceLabels.Add(null);
+                }
+
+                normalizedChoices.Add(Normalize(text));
+            }
+
+            var hasLabels = choiceLabels.Any(label => label is not null);
+
+            if (hasLabels)
+            {
+                if (choiceLabels.Any(label => label is null))
+                {
+                    return Fail(
+                        "Seçeneklerin harf etiketleri eksik veya tutarsız.");
+                }
+
+                for (var i = 0; i < ChoiceLetters.Length; i++)
+                {
+                    if (choiceLabels[i] != ChoiceLetters[i])
+                    {
+                        return Fail(
+                            "Seçenek etiketleri A, B, C, D sırasıyla eşleşmiyor.");
+                    }
+                }
+            }
+
+            if (normalizedChoices.Any(string.IsNullOrWhiteSpace))
+                return Fail("Seçenek etiketi dışında metin boş olamaz.");
 
             if (HasDuplicates(normalizedChoices))
             {
@@ -247,3 +295,5 @@ public sealed class PackValidator
     private static PackValidationResult Fail(string error) =>
         new(null, error);
 }
+
+
