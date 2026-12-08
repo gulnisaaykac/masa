@@ -1,13 +1,21 @@
 
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CourseStateService } from '../../services/course-state';
-import { MaterialService, StudyMaterial } from '../../services/material';
-import { Course } from '../../models/course';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
 
+import { CourseService } from '../../services/course';
+import { MaterialApiService } from '../../services/material-api';
+import { Course } from '../../models/course';
+
+interface StudyMaterial {
+  id: number;
+  fileName: string;
+  status: string;
+  pageCount: number;
+  truncated: boolean;
+}
 
 @Component({
   selector: 'app-upload',
@@ -16,7 +24,7 @@ import { Location } from '@angular/common';
   templateUrl: './upload.html',
   styleUrl: './upload.scss',
 })
-export class Upload {
+export class Upload implements OnInit {
   courses: Course[] = [];
   materials: StudyMaterial[] = [];
 
@@ -25,18 +33,36 @@ export class Upload {
 
   errorMessage = '';
   successMessage = '';
+
   isLoading = false;
 
   readonly maxFileSize = 20 * 1024 * 1024;
 
   constructor(
-    private courseState: CourseStateService,
-    private materialService: MaterialService,
+    private courseService: CourseService,
+    private materialApi: MaterialApiService,
     private cdr: ChangeDetectorRef,
     private router: Router,
-      private location: Location,
-  ) {
-    this.courses = this.courseState.getAllCourses();
+    private location: Location
+  ) {}
+
+  async ngOnInit() {
+    await this.loadCourses();
+  }
+
+  async loadCourses() {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    try {
+      this.courses = await this.courseService.getCourses();
+    } catch (error) {
+      this.errorMessage =
+        error instanceof Error ? error.message : 'Dersler yüklenemedi.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
   }
 
   onFileSelected(event: Event) {
@@ -65,9 +91,10 @@ export class Upload {
 
     this.selectedFile = file;
   }
+
   goBack() {
-  this.location.back();
-}
+    this.location.back();
+  }
 
   async loadMaterials() {
     this.materials = [];
@@ -77,63 +104,63 @@ export class Upload {
 
     if (this.selectedCourseId === null) return;
 
+    this.isLoading = true;
+
     try {
-      this.materials = await this.materialService.getMaterialsByCourse(
+      this.materials = await this.materialApi.getMaterials(
         this.selectedCourseId
       );
-    } catch {
-      this.errorMessage = 'Dosyalar yüklenirken bir hata oluştu.';
+    } catch (error) {
+      console.error('Materyaller yüklenemedi:', error);
+
+      this.errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Dosyalar yüklenirken bir hata oluştu.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  openPack(material: StudyMaterial) {
+    this.router.navigate(['/pack', material.id]);
+  }
+
+  async uploadFile() {
+    if (this.selectedCourseId === null) {
+      this.errorMessage = 'Lütfen önce bir ders seçin.';
+      return;
     }
 
-    this.cdr.detectChanges();
-  }
-  openPack(material: any) {
-  this.router.navigate(['/pack', material.id]);
-}
+    if (!this.selectedFile) {
+      this.errorMessage = 'Lütfen bir PDF dosyası seçin.';
+      return;
+    }
 
- async uploadFile() {
-  if (this.selectedCourseId === null) {
-    this.errorMessage = 'Lütfen önce bir ders seçin.';
-    return;
-  }
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
 
-  if (!this.selectedFile) {
-    this.errorMessage = 'Lütfen bir PDF dosyası seçin.';
-    return;
-  }
-
-  this.isLoading = true;
-  this.errorMessage = '';
-  this.successMessage = '';
-
-  try {
-    await this.materialService.addMaterial(
-      this.selectedCourseId,
-      this.selectedFile
-    );
-
-    this.successMessage = 'PDF başarıyla kaydedildi.';
-    this.selectedFile = null;
-
-    await this.loadMaterials();
-  } catch (error) {
-    console.error('PDF kaydetme hatası:', error);
-    this.errorMessage = 'PDF kaydedilemedi. Tekrar deneyin.';
-  } finally {
-    this.isLoading = false;
-    this.cdr.detectChanges();
-  }
-}
-
-  async deleteMaterial(material: StudyMaterial) {
     try {
-      await this.materialService.deleteMaterial(material.id);
-      await this.loadMaterials();
-      this.successMessage = 'PDF başarıyla silindi.';
-    } catch {
-      this.errorMessage = 'PDF silinemedi.';
-    }
+      const material = await this.materialApi.uploadMaterial(
+        this.selectedCourseId,
+        this.selectedFile
+      );
 
-    this.cdr.detectChanges();
+      // Backend'in döndürdüğü gerçek material ID kullanılır.
+      await this.router.navigate(['/pack', material.id]);
+
+    } catch (error) {
+      console.error('PDF yükleme hatası:', error);
+
+      this.errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'PDF yüklenemedi. Tekrar deneyin.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
   }
 }

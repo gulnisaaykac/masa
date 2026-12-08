@@ -1,11 +1,11 @@
 
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Location } from '@angular/common';
 
 import { Course } from '../../models/course';
-import { CourseStateService } from '../../services/course-state';
+import { CourseService } from '../../services/course';
 
 @Component({
   selector: 'app-courses',
@@ -14,11 +14,8 @@ import { CourseStateService } from '../../services/course-state';
   templateUrl: './courses.html',
   styleUrl: './courses.scss',
 })
-export class Courses {
-  constructor(
-    private courseState: CourseStateService,
-    private location: Location
-  ) {}
+export class Courses implements OnInit {
+  courses: Course[] = [];
 
   showAddForm = false;
 
@@ -29,15 +26,36 @@ export class Courses {
   errorMessage = '';
   isLoading = false;
 
-  get courses(): Course[] {
-    return this.courseState.getAllCourses();
+  constructor(
+    private courseService: CourseService,
+    private location: Location,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  async ngOnInit() {
+    await this.loadCourses();
+  }
+
+  async loadCourses() {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    try {
+      this.courses = await this.courseService.getCourses();
+    } catch (error) {
+      this.errorMessage =
+        error instanceof Error ? error.message : 'Dersler yüklenemedi.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
   }
 
   goBack() {
     this.location.back();
   }
 
-  addCourse() {
+  async addCourse() {
     const name = this.newCourseName.trim();
     const code = this.newCourseCode.trim();
 
@@ -48,27 +66,50 @@ export class Courses {
       return;
     }
 
-    const newCourse: Course = {
-      id: Date.now(),
-      name,
-      code,
-      color: this.newCourseColor
-    };
+    this.isLoading = true;
 
-    this.courseState.addCourse(newCourse);
+    try {
+      const newCourse = await this.courseService.createCourse(
+        name,
+        code,
+        this.newCourseColor
+      );
 
-    this.newCourseName = '';
-    this.newCourseCode = '';
-    this.newCourseColor = '#D99A45';
+      console.log('Oluşturulan ders:', newCourse);
 
-    this.showAddForm = false;
+      await this.loadCourses();
+
+      this.newCourseName = '';
+      this.newCourseCode = '';
+      this.newCourseColor = '#D99A45';
+
+      this.showAddForm = false;
+    } catch (error) {
+      this.errorMessage =
+        error instanceof Error ? error.message : 'Ders oluşturulamadı.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
   }
 
-  deleteCourse(id: number) {
+  async deleteCourse(id: number) {
     const confirmed = confirm('Bu dersi silmek istediğine emin misin?');
 
     if (!confirmed) return;
 
-    this.courseState.deleteCourse(id);
+    this.errorMessage = '';
+    this.isLoading = true;
+
+    try {
+      await this.courseService.deleteCourse(id);
+      this.courses = this.courses.filter(course => course.id !== id);
+    } catch (error) {
+      this.errorMessage =
+        error instanceof Error ? error.message : 'Ders silinemedi.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
   }
 }

@@ -21,6 +21,24 @@ export class MaterialApiService {
     return headers;
   }
 
+  // Bir derse ait PDF'leri getirir.
+  async getMaterials(courseId: number): Promise<any[]> {
+    const response = await fetch(
+      `${this.apiUrl}/materials?courseId=${courseId}`,
+      {
+        method: 'GET',
+        headers: this.getHeaders()
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Materyaller alınamadı.');
+    }
+
+    return await response.json();
+  }
+
+  // PDF dosyasını backend'e yükler.
   async uploadMaterial(courseId: number, file: File): Promise<any> {
     const formData = new FormData();
 
@@ -40,6 +58,7 @@ export class MaterialApiService {
     return await response.json();
   }
 
+  // PDF'den StudyPack oluşturur.
   async generateStudyPack(materialId: number): Promise<any> {
     const response = await fetch(
       `${this.apiUrl}/materials/${materialId}/generate`,
@@ -56,10 +75,12 @@ export class MaterialApiService {
     return await response.json();
   }
 
-  async getStudyPack(materialId: number): Promise<any> {
+  // Oluşturulan StudyPack'i getirir.
+  async getStudyPack(studyPackId: number): Promise<any> {
     const response = await fetch(
-      `${this.apiUrl}/packs/${materialId}`,
+      `${this.apiUrl}/packs/${studyPackId}`,
       {
+        method: 'GET',
         headers: this.getHeaders()
       }
     );

@@ -1,9 +1,8 @@
 
-import { MaterialService, StudyMaterial } from '../../services/material';
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { PdfReaderService } from '../../services/pdf-reader';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
+import { ActivatedRoute} from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
+import { MaterialApiService } from '../../services/material-api';
 
 interface Term {
   title: string;
@@ -22,6 +21,39 @@ interface QuizQuestion {
   explanation: string;
 }
 
+interface GenerateResponse {
+  materialId: number;
+  studyPackId: number;
+  status: string;
+  promptVersion: string;
+  truncated: boolean;
+}
+
+interface StudyPackResponse {
+  id: number;
+  materialId: number;
+  promptVersion: string;
+  summary: string;
+  createdAt: string;
+  terms: {
+    id: number;
+    word: string;
+    definition: string;
+  }[];
+  cards: {
+    id: number;
+    front: string;
+    back: string;
+  }[];
+  questions: {
+    id: number;
+    text: string;
+    choices: string[];
+    correctChoice: string;
+    explanation: string;
+  }[];
+}
+
 @Component({
   selector: 'app-pack',
   standalone: true,
@@ -29,91 +61,21 @@ interface QuizQuestion {
   styleUrl: './pack.scss',
   imports: [CommonModule],
 })
-export class Pack {
-  materialId: string | null = null;
-  material: StudyMaterial | null = null;
+export class Pack implements OnInit {
+  materialId: number | null = null;
+  studyPackId: number | null = null;
+
+  material: { name: string } | null = null;
+
   isMaterialLoading = true;
   materialError = '';
-  extractedText = '';
+  isTruncated = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private materialService: MaterialService,
-    private cdr: ChangeDetectorRef,
-    private pdfReader: PdfReaderService,
-    private location: Location,
-  ) {
-    this.materialId = this.route.snapshot.paramMap.get('materialId');
-    this.loadMaterial();
-  }
+  summary = '';
 
-  goBack() {
-    this.location.back();
-  }
-
-  async loadMaterial() {
-    if (!this.materialId) {
-      this.materialError = 'PDF ID bulunamadı.';
-      this.isMaterialLoading = false;
-      return;
-    }
-
-    const id = Number(this.materialId);
-
-    if (isNaN(id)) {
-      this.materialError = 'Geçersiz PDF ID.';
-      this.isMaterialLoading = false;
-      return;
-    }
-
-    try {
-      this.material = (await this.materialService.getMaterialById(id)) ?? null;
-
-      if (!this.material) {
-        this.materialError = 'PDF kaydı bulunamadı.';
-      } else {
-        this.extractedText = await this.pdfReader.extractText(this.material.file);
-
-        if (!this.extractedText) {
-          this.materialError = 'PDF içerisinde okunabilir metin bulunamadı.';
-        }
-      }
-    } catch (error) {
-      console.error('PDF metin çıkarma hatası:', error);
-      this.materialError = 'PDF okunurken hata oluştu.';
-    } finally {
-      this.isMaterialLoading = false;
-      this.cdr.detectChanges();
-    }
-  }
-
-  summary =
-    'Bu alanda yüklenen PDF içeriğinin özeti gösterilecektir. API bağlantısı yapıldığında özet otomatik olarak oluşturulacaktır.';
-
-  terms: Term[] = [
-    {
-      title: 'Örnek kavram',
-      description: 'Bu alanda kavramın açıklaması yer alacak.',
-    },
-    {
-      title: 'Örnek kavram 2',
-      description: 'Bu alanda ikinci kavramın açıklaması yer alacak.',
-    },
-  ];
-
-  cards: FlashCard[] = [
-    { front: 'Örnek soru', back: 'Örnek cevap' },
-    { front: 'İkinci örnek soru', back: 'İkinci örnek cevap' },
-  ];
-
-  questions: QuizQuestion[] = [
-    {
-      question: 'Örnek soru: Angular hangi dili kullanır?',
-      options: ['Python', 'TypeScript', 'C', 'Java'],
-      correctAnswer: 1,
-      explanation: 'Angular uygulamalarında temel olarak TypeScript kullanılır.',
-    },
-  ];
+  terms: Term[] = [];
+  cards: FlashCard[] = [];
+  questions: QuizQuestion[] = [];
 
   activeCardIndex = 0;
   knownCount = 0;
@@ -127,6 +89,100 @@ export class Pack {
   score = 0;
   quizFinished = false;
 
+  constructor(
+    private route: ActivatedRoute,
+    private materialApi: MaterialApiService,
+    private cdr: ChangeDetectorRef,
+    private location: Location
+  ) {}
+
+  ngOnInit() {
+    const id = Number(
+      this.route.snapshot.paramMap.get('materialId')
+    );
+
+    if (!Number.isInteger(id) || id <= 0) {
+      this.materialError = 'Geçersiz PDF ID.';
+      this.isMaterialLoading = false;
+      return;
+    }
+
+    this.materialId = id;
+    this.material = { name: `PDF #${id}` };
+
+    this.loadStudyPack();
+  }
+
+  goBack() {
+    this.location.back();
+  }
+
+  async loadStudyPack() {
+    if (!this.materialId) return;
+
+    this.isMaterialLoading = true;
+    this.materialError = '';
+
+    try {
+      // 1. Backend'den StudyPack oluştur.
+      const generated: GenerateResponse =
+        await this.materialApi.generateStudyPack(this.materialId);
+
+      this.studyPackId = generated.studyPackId;
+      this.isTruncated = generated.truncated;
+
+      if (!this.studyPackId) {
+        throw new Error('StudyPack ID alınamadı.');
+      }
+
+      // 2. Oluşturulan StudyPack'i getir.
+      const pack: StudyPackResponse =
+        await this.materialApi.getStudyPack(this.studyPackId);
+
+      // 3. Gerçek API verilerini HTML değişkenlerine aktar.
+      this.summary = pack.summary ?? '';
+
+      this.terms = (pack.terms ?? []).map(term => ({
+        title: term.word ?? '',
+        description: term.definition ?? ''
+      }));
+
+      this.cards = (pack.cards ?? []).map(card => ({
+        front: card.front ?? '',
+        back: card.back ?? ''
+      }));
+
+      this.questions = (pack.questions ?? []).map(question => ({
+        question: question.text ?? '',
+        options: question.choices ?? [],
+        correctAnswer: this.convertCorrectChoice(
+          question.correctChoice
+        ),
+        explanation: question.explanation ?? ''
+      }));
+
+    } catch (error) {
+      console.error('StudyPack yükleme hatası:', error);
+
+      this.materialError =
+        error instanceof Error
+          ? error.message
+          : 'Çalışma paketi oluşturulamadı.';
+    } finally {
+      this.isMaterialLoading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  // A, B, C, D değerlerini 0, 1, 2, 3 indekslerine çevirir.
+  private convertCorrectChoice(choice: string): number {
+    const index = ['A', 'B', 'C', 'D'].indexOf(
+      choice?.trim().toUpperCase()
+    );
+
+    return index;
+  }
+
   get currentCard(): FlashCard | undefined {
     return this.cards[this.activeCardIndex];
   }
@@ -138,24 +194,27 @@ export class Pack {
   get quizProgress(): number {
     if (this.questions.length === 0) return 0;
 
-    return ((this.activeQuestionIndex + 1) / this.questions.length) * 100;
+    return (
+      ((this.activeQuestionIndex + 1) / this.questions.length) * 100
+    );
   }
 
   get quizPercentage(): number {
     if (this.questions.length === 0) return 0;
 
-    return Math.round((this.score / this.questions.length) * 100);
+    return Math.round(
+      (this.score / this.questions.length) * 100
+    );
   }
 
   get isQuizValid(): boolean {
     return (
       this.questions.length > 0 &&
-      this.questions.every(
-        (question) =>
-          question.question.trim().length > 0 &&
-          question.options.length >= 2 &&
-          question.correctAnswer >= 0 &&
-          question.correctAnswer < question.options.length,
+      this.questions.every(question =>
+        question.question.trim().length > 0 &&
+        question.options.length >= 2 &&
+        question.correctAnswer >= 0 &&
+        question.correctAnswer < question.options.length
       )
     );
   }
@@ -201,11 +260,17 @@ export class Pack {
   }
 
   checkAnswer() {
-    if (this.selectedAnswer === null || this.answerChecked) return;
+    if (
+      this.selectedAnswer === null ||
+      this.answerChecked
+    ) return;
 
     this.answerChecked = true;
 
-    if (this.selectedAnswer === this.currentQuestion?.correctAnswer) {
+    if (
+      this.selectedAnswer ===
+      this.currentQuestion?.correctAnswer
+    ) {
       this.score++;
     }
 
@@ -215,7 +280,10 @@ export class Pack {
   nextQuestion() {
     if (!this.answerChecked) return;
 
-    if (this.activeQuestionIndex < this.questions.length - 1) {
+    if (
+      this.activeQuestionIndex <
+      this.questions.length - 1
+    ) {
       this.activeQuestionIndex++;
       this.selectedAnswer = null;
       this.answerChecked = false;

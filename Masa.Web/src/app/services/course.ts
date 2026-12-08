@@ -34,19 +34,46 @@ export class CourseService {
     return response.json();
   }
 
-  async createCourse(name: string, code: string, color: string): Promise<Course> {
+ async createCourse(
+  name: string,
+  code: string,
+  color: string
+): Promise<Course> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
+  try {
     const response = await fetch(this.apiUrl, {
       method: 'POST',
       headers: this.getHeaders(),
-      body: JSON.stringify({ name, code, color })
+      body: JSON.stringify({ name, code, color }),
+      signal: controller.signal
     });
 
+    const responseText = await response.text();
+
     if (!response.ok) {
-      throw new Error('Ders oluşturulamadı.');
+      throw new Error(
+        `Ders oluşturulamadı. HTTP ${response.status}: ${responseText}`
+      );
     }
 
-    return response.json();
+    if (!responseText) {
+      throw new Error('Sunucu boş cevap döndürdü.');
+    }
+
+    return JSON.parse(responseText) as Course;
+
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Sunucu 15 saniye içinde cevap vermedi.');
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
+}
 
   async deleteCourse(id: number): Promise<void> {
     const response = await fetch(`${this.apiUrl}/${id}`, {

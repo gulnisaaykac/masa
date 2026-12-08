@@ -2,6 +2,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-login',
@@ -21,7 +22,10 @@ export class Login {
 
   isLoading = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
   async onLogin() {
     this.errorMessage = '';
@@ -34,13 +38,17 @@ export class Login {
     this.isLoading = true;
 
     try {
-      // Geçici yerel giriş: Backend hazır olana kadar kullanılır.
-      sessionStorage.setItem('token', 'masa-demo-token');
-      sessionStorage.setItem('email', this.email.trim());
+      await this.authService.login(
+        this.email.trim(),
+        this.password
+      );
 
       await this.router.navigate(['/today']);
-    } catch {
-      this.errorMessage = 'Giriş ekranından çıkılamadı.';
+    } catch (error) {
+      this.errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Giriş başarısız. Lütfen tekrar deneyin.';
     } finally {
       this.isLoading = false;
     }

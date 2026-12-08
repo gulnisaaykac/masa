@@ -1,4 +1,4 @@
-
+```html
 <div class="pack-page">
 
   <button class="back-button" type="button" (click)="goBack()">
@@ -22,7 +22,7 @@
     </div>
 
     <p class="loading-message" *ngIf="isMaterialLoading">
-      PDF yükleniyor...
+      Çalışma paketin hazırlanıyor...
     </p>
 
     <p class="error-message" *ngIf="materialError">
@@ -30,8 +30,18 @@
     </p>
   </header>
 
+  <!-- PDF İŞLENME UYARISI -->
+  <p
+    class="warning-message"
+    *ngIf="isTruncated && !isMaterialLoading && !materialError">
+    PDF içeriğinin tamamı işlenemedi. Çalışma paketi belgenin işlenen kısmına göre oluşturuldu.
+  </p>
+
   <!-- 01 - PDF ÖZETİ -->
-  <section class="section-card summary-section">
+  <section
+    class="section-card summary-section"
+    *ngIf="!isMaterialLoading && !materialError">
+
     <div class="section-heading">
       <div class="heading-icon summary-icon">01</div>
       <div>
@@ -42,12 +52,18 @@
     </div>
 
     <div class="summary-content">
-      <p class="summary-text">{{ summary }}</p>
+      <p class="summary-text">
+        {{ summary || 'Bu PDF için henüz bir özet oluşturulmadı.' }}
+      </p>
     </div>
+
   </section>
 
   <!-- 02 - ÖNEMLİ TERİMLER -->
-  <section class="section-card">
+  <section
+    class="section-card"
+    *ngIf="!isMaterialLoading && !materialError">
+
     <div class="section-heading">
       <div class="heading-icon terms-icon">02</div>
       <div>
@@ -57,7 +73,7 @@
       </div>
     </div>
 
-    <div class="terms-list">
+    <div class="terms-list" *ngIf="terms.length > 0">
       <div class="term-item" *ngFor="let term of terms">
         <div class="term-indicator"></div>
         <div>
@@ -66,123 +82,169 @@
         </div>
       </div>
     </div>
+
+    <div class="empty-message" *ngIf="terms.length === 0">
+      Bu PDF için önemli terim bulunamadı.
+    </div>
+
   </section>
 
-  <!-- 03 - FLASH KARTLAR -->
-  <section class="section-card flashcard-section">
+  <!-- 03 - ÇALIŞMA KARTLARI -->
+  <section
+    class="section-card flashcard-section"
+    *ngIf="!isMaterialLoading && !materialError">
+
     <div class="section-heading">
-      <div class="heading-icon cards-icon">03</div>
+      <div class="heading-icon flashcard-icon">03</div>
       <div>
-        <span class="section-eyebrow">AKTİF ÖĞRENME</span>
-        <h2>Flash Kartlar</h2>
-        <p>Kartları çevir, bilgilerini hatırla ve kendini değerlendir.</p>
+        <span class="section-eyebrow">KENDİNİ DENE</span>
+        <h2>Çalışma Kartları</h2>
+        <p>Kartlara tıklayarak cevapları görebilir ve kendini değerlendirebilirsin.</p>
       </div>
     </div>
 
-    <div *ngIf="!isFinished && currentCard" class="flashcard-area">
+    <!-- KARTLAR -->
+    <div
+      class="flashcard-area"
+      *ngIf="cards.length > 0 && !isFinished && currentCard">
 
       <div class="card-topline">
-        <span class="card-counter">KART {{ activeCardIndex + 1 }}</span>
-        <span class="card-total">{{ cards.length }} kart</span>
+        <span>KART {{ activeCardIndex + 1 }}</span>
+        <span>TOPLAM {{ cards.length }} KART</span>
       </div>
 
       <div class="card-progress">
         <div
           class="card-progress-fill"
-          [style.width.%]="((activeCardIndex + 1) / cards.length) * 100"
-        ></div>
+          [style.width.%]="((activeCardIndex + 1) / cards.length) * 100">
+        </div>
       </div>
 
       <div class="flashcard" (click)="flipCard()">
         <div class="card-content">
+
           <span class="card-label">
             {{ showCardBack ? 'CEVAP' : 'SORU' }}
           </span>
 
-          <p>{{ showCardBack ? currentCard.back : currentCard.front }}</p>
+          <p *ngIf="!showCardBack">
+            {{ currentCard.front }}
+          </p>
+
+          <p *ngIf="showCardBack">
+            {{ currentCard.back }}
+          </p>
 
           <span class="flip-hint">
-            {{ showCardBack ? 'Soruyu görmek için tıkla' : 'Cevabı görmek için karta tıkla' }}
+            {{ showCardBack ? 'Cevabı gördün.' : 'Cevabı görmek için karta tıkla.' }}
           </span>
+
         </div>
       </div>
 
       <p class="card-progress-text">
-        {{ activeCardIndex + 1 }} / {{ cards.length }}
+        {{ activeCardIndex + 1 }} / {{ cards.length }} kart
       </p>
 
       <div class="review-buttons" *ngIf="showCardBack">
-        <button type="button" class="again-button" (click)="reviewCard(false)">
-          <span>↻</span> Tekrar Et
+
+        <button
+          type="button"
+          class="again-button"
+          (click)="reviewCard(false)">
+          Tekrar Et
         </button>
 
-        <button type="button" class="known-button" (click)="reviewCard(true)">
-          <span>✓</span> Bildim
+        <button
+          type="button"
+          class="known-button"
+          (click)="reviewCard(true)">
+          Biliyorum
         </button>
+
       </div>
 
-      <p class="review-hint" *ngIf="!showCardBack">
-        Cevabı gördükten sonra kendini değerlendir.
-      </p>
     </div>
 
-    <div *ngIf="isFinished" class="quiz-result card-result">
+    <!-- KARTLAR TAMAMLANDI -->
+    <div class="quiz-result" *ngIf="isFinished && cards.length > 0">
+
       <div class="result-symbol">✓</div>
-      <h3>Flash Kartlar Tamamlandı!</h3>
-      <p>Çalışma turunu başarıyla bitirdin.</p>
+      <h3>Kartları tamamladın!</h3>
+      <p>Çalışma kartlarını bitirdin. Sonuçların aşağıda.</p>
 
       <div class="result-stats">
         <div>
           <strong>{{ knownCount }}</strong>
-          <span>Bildim</span>
+          <span>Bildiğim</span>
         </div>
+
         <div>
           <strong>{{ againCount }}</strong>
-          <span>Tekrar Et</span>
+          <span>Tekrar edeceğim</span>
         </div>
       </div>
 
       <button type="button" (click)="restartCards()">
-        Tekrar Çalış
+        Kartları Yeniden Başlat
       </button>
+
     </div>
 
     <div class="empty-message" *ngIf="cards.length === 0">
-      Henüz flash kart bulunmuyor.
+      Bu PDF için çalışma kartı oluşturulamadı.
     </div>
+
   </section>
 
-  <!-- 04 - QUIZ -->
-  <section class="section-card quiz-section">
+  <!-- 04 - KONU TESTİ -->
+  <section
+    class="section-card"
+    *ngIf="!isMaterialLoading && !materialError">
+
     <div class="section-heading">
       <div class="heading-icon quiz-icon">04</div>
       <div>
-        <span class="section-eyebrow">KENDİNİ DENE</span>
-        <h2>Bilgini Test Et</h2>
-        <p>Öğrendiklerini quiz sorularıyla pekiştir.</p>
+        <span class="section-eyebrow">BİLGİNİ ÖLÇ</span>
+        <h2>Konu Testi</h2>
+        <p>Hazırlanan soruları çözerek öğrendiklerini pekiştir.</p>
       </div>
     </div>
 
-    <div *ngIf="isQuizValid && !quizFinished && currentQuestion">
+    <!-- TEST SORULARI -->
+    <div
+      *ngIf="isQuizValid && !quizFinished && currentQuestion">
 
       <div class="quiz-meta">
-        <span>SORU {{ activeQuestionIndex + 1 }} / {{ questions.length }}</span>
-        <span class="quiz-score">Puan: {{ score }}</span>
+        <span>
+          SORU {{ activeQuestionIndex + 1 }} / {{ questions.length }}
+        </span>
+
+        <span>
+          DOĞRU: {{ score }}
+        </span>
       </div>
 
       <div class="quiz-progress">
         <div
           class="quiz-progress-fill"
-          [style.width.%]="quizProgress"
-        ></div>
+          [style.width.%]="quizProgress">
+        </div>
       </div>
 
       <div class="question-box">
-        <span class="question-label">SORU</span>
-        <h3 class="question-text">{{ currentQuestion.question }}</h3>
+        <span class="question-label">
+          SORU {{ activeQuestionIndex + 1 }}
+        </span>
+
+        <p class="question-text">
+          {{ currentQuestion.question }}
+        </p>
       </div>
 
+      <!-- CEVAP SEÇENEKLERİ -->
       <div class="options-list">
+
         <button
           type="button"
           class="option"
@@ -190,65 +252,108 @@
           [class.selected]="selectedAnswer === i"
           [class.correct]="answerChecked && i === currentQuestion.correctAnswer"
           [class.wrong]="answerChecked && selectedAnswer === i && i !== currentQuestion.correctAnswer"
-          (click)="selectAnswer(i)"
-        >
+          [disabled]="answerChecked"
+          (click)="selectAnswer(i)">
+
           <span class="option-letter">
             {{ ['A', 'B', 'C', 'D'][i] }}
           </span>
-          <span class="option-text">{{ option }}</span>
+
+          <span class="option-text">
+            {{ option }}
+          </span>
+
         </button>
+
       </div>
 
+      <!-- CEVAP AÇIKLAMASI -->
       <div class="explanation" *ngIf="answerChecked">
+
         <p class="explanation-title">
-          {{ selectedAnswer === currentQuestion.correctAnswer ? '✓ Doğru cevap!' : '✕ Tekrar gözden geçir!' }}
+          {{ selectedAnswer === currentQuestion.correctAnswer ? 'Doğru cevap!' : 'Yanlış cevap!' }}
         </p>
-        <p>{{ currentQuestion.explanation }}</p>
+
+        <p>
+          {{ currentQuestion.explanation }}
+        </p>
+
       </div>
 
+      <!-- TEST BUTONLARI -->
       <div class="quiz-actions">
+
         <button
           type="button"
           class="check-button"
-          (click)="checkAnswer()"
-          [disabled]="selectedAnswer === null || answerChecked"
-        >
+          *ngIf="!answerChecked"
+          [disabled]="selectedAnswer === null"
+          (click)="checkAnswer()">
           Cevabı Kontrol Et
         </button>
 
         <button
           type="button"
           class="next-button"
-          (click)="nextQuestion()"
-          [disabled]="!answerChecked"
-        >
-          {{ activeQuestionIndex === questions.length - 1 ? 'Quiz’i Bitir' : 'Sonraki Soru →' }}
+          *ngIf="answerChecked"
+          (click)="nextQuestion()">
+          {{ activeQuestionIndex === questions.length - 1 ? 'Testi Bitir' : 'Sonraki Soru' }}
         </button>
+
       </div>
+
     </div>
 
-    <p class="quiz-empty" *ngIf="!isQuizValid">
-      Quiz soruları henüz hazır değil veya geçerli değil.
-    </p>
-
+    <!-- TEST SONUCU -->
     <div class="quiz-result" *ngIf="quizFinished">
+
       <div class="result-symbol">✓</div>
-      <h3>Quiz Tamamlandı!</h3>
-      <p>{{ questions.length }} sorudan {{ score }} doğru yaptın.</p>
+      <h3>Test Tamamlandı!</h3>
+      <p>Testteki performansın aşağıda gösteriliyor.</p>
 
       <div class="result-score">
-        <strong>{{ quizPercentage }}%</strong>
+        <strong>%{{ quizPercentage }}</strong>
         <span>Başarı Oranı</span>
       </div>
 
+      <div class="result-stats">
+        <div>
+          <strong>{{ score }}</strong>
+          <span>Doğru</span>
+        </div>
+
+        <div>
+          <strong>{{ questions.length - score }}</strong>
+          <span>Yanlış</span>
+        </div>
+
+        <div>
+          <strong>{{ questions.length }}</strong>
+          <span>Toplam Soru</span>
+        </div>
+      </div>
+
       <button type="button" (click)="restartQuiz()">
-        Tekrar Çöz
+        Testi Yeniden Çöz
       </button>
+
     </div>
 
-    <p class="empty-message" *ngIf="questions.length === 0">
-      Henüz quiz sorusu bulunmuyor.
-    </p>
+    <!-- SORU BULUNAMADI -->
+    <div
+      class="quiz-empty"
+      *ngIf="questions.length === 0">
+      Bu PDF için test sorusu oluşturulamadı.
+    </div>
+
+    <!-- SORULAR GEÇERSİZ -->
+    <div
+      class="quiz-empty"
+      *ngIf="questions.length > 0 && !isQuizValid">
+      Test sorularının verileri eksik veya geçersiz olduğu için test başlatılamadı.
+    </div>
+
   </section>
 
 </div>
+```

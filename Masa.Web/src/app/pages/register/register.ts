@@ -1,8 +1,8 @@
-
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-register',
@@ -24,7 +24,10 @@ export class Register {
   successMessage = '';
   isLoading = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
   async onRegister() {
     this.errorMessage = '';
@@ -48,36 +51,24 @@ export class Register {
     this.isLoading = true;
 
     try {
-      const users = JSON.parse(
-        localStorage.getItem('masa_users') || '[]'
+      await this.authService.register(
+        this.fullName.trim(),
+        this.email.trim(),
+        this.password
       );
 
-      const existingUser = users.find(
-        (user: { email: string }) =>
-          user.email.toLowerCase() === this.email.trim().toLowerCase()
-      );
-
-      if (existingUser) {
-        this.errorMessage = 'Bu e-posta adresi zaten kayıtlı.';
-        return;
-      }
-
-      users.push({
-        fullName: this.fullName.trim(),
-        email: this.email.trim(),
-        password: this.password
-      });
-
-      localStorage.setItem('masa_users', JSON.stringify(users));
-
-      this.successMessage = 'Hesabınız başarıyla oluşturuldu! Giriş ekranına yönlendiriliyorsunuz.';
+      this.successMessage =
+        'Hesabınız başarıyla oluşturuldu! Giriş ekranına yönlendiriliyorsunuz.';
 
       setTimeout(() => {
         this.router.navigate(['/login']);
       }, 2000);
 
-    } catch {
-      this.errorMessage = 'Kayıt sırasında bir hata oluştu.';
+    } catch (error) {
+      this.errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Kayıt sırasında bir hata oluştu.';
     } finally {
       this.isLoading = false;
     }

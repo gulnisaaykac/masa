@@ -104,9 +104,9 @@
         {{ errorMessage }}
       </div>
 
-      <div class="error-message" *ngIf="courses.length === 0">
-        Henüz ders eklemediniz. Önce Derslerim sayfasından ders ekleyin.
-      </div>
+      <div class="error-message" *ngIf="!isLoading && courses.length === 0">
+  Henüz ders eklemediniz. Önce Derslerim sayfasından ders ekleyin.
+</div>
 
       <button
         class="upload-button"
@@ -212,7 +212,7 @@
         <div class="material-file-icon">PDF</div>
 
         <div class="material-info">
-          <strong>{{ material.name }}</strong>
+          <strong>{{ material.fileName }}</strong>
           <span>Ders materyali</span>
         </div>
 
@@ -225,13 +225,7 @@
             Çalışma Paketi <span>→</span>
           </button>
 
-          <button
-            type="button"
-            class="delete-button"
-            (click)="deleteMaterial(material)"
-            title="PDF'yi sil">
-            ×
-          </button>
+
 
         </div>
 
