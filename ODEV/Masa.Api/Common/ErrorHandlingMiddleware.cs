@@ -24,6 +24,15 @@ public sealed class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorH
             logger.LogError(ex, "SQL hatası");
             await Write(context, 500, new ApiError("Sunucu hatası.", ErrorCodes.Server));
         }
+        catch (HttpRequestException ex) when (!context.RequestAborted.IsCancellationRequested)
+        {
+            logger.LogError(ex, "LLM/HTTP hatası");
+            var message = string.IsNullOrWhiteSpace(ex.Message)
+                ? "Model isteği başarısız."
+                : ex.Message;
+            if (message.Length > 400) message = message[..400];
+            await Write(context, 502, new ApiError(message, ErrorCodes.Server));
+        }
         catch (Exception ex) when (!context.RequestAborted.IsCancellationRequested)
         {
             logger.LogError(ex, "Beklenmeyen hata");

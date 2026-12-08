@@ -1,8 +1,7 @@
-
-import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
-import { ActivatedRoute} from '@angular/router';
+import { Component, OnInit, computed, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
-import { MaterialApiService } from '../../services/material-api';
+import { MaterialApiService, StudyPackApiResponse } from '../../services/material-api';
 
 interface Term {
   title: string;
@@ -21,39 +20,6 @@ interface QuizQuestion {
   explanation: string;
 }
 
-interface GenerateResponse {
-  materialId: number;
-  studyPackId: number;
-  status: string;
-  promptVersion: string;
-  truncated: boolean;
-}
-
-interface StudyPackResponse {
-  id: number;
-  materialId: number;
-  promptVersion: string;
-  summary: string;
-  createdAt: string;
-  terms: {
-    id: number;
-    word: string;
-    definition: string;
-  }[];
-  cards: {
-    id: number;
-    front: string;
-    back: string;
-  }[];
-  questions: {
-    id: number;
-    text: string;
-    choices: string[];
-    correctChoice: string;
-    explanation: string;
-  }[];
-}
-
 @Component({
   selector: 'app-pack',
   standalone: true,
@@ -62,244 +28,218 @@ interface StudyPackResponse {
   imports: [CommonModule],
 })
 export class Pack implements OnInit {
-  materialId: number | null = null;
-  studyPackId: number | null = null;
+  private readonly materialId = signal<number | null>(null);
 
-  material: { name: string } | null = null;
+  readonly isLoading = signal(true);
+  readonly packStatus = signal('Paket yükleniyor...');
+  readonly materialError = signal('');
+  readonly materialName = signal('');
 
-  isMaterialLoading = true;
-  materialError = '';
-  isTruncated = false;
+  // Eski şablon / HMR uyumu (isMaterialLoading vs isLoading)
+  get isMaterialLoading() {
+    return this.isLoading();
+  }
 
-  summary = '';
+  readonly summary = signal('');
+  readonly terms = signal<Term[]>([]);
+  readonly cards = signal<FlashCard[]>([]);
+  readonly questions = signal<QuizQuestion[]>([]);
 
-  terms: Term[] = [];
-  cards: FlashCard[] = [];
-  questions: QuizQuestion[] = [];
+  readonly activeCardIndex = signal(0);
+  readonly knownCount = signal(0);
+  readonly againCount = signal(0);
+  readonly isFinished = signal(false);
+  readonly showCardBack = signal(false);
 
-  activeCardIndex = 0;
-  knownCount = 0;
-  againCount = 0;
-  isFinished = false;
-  showCardBack = false;
+  readonly activeQuestionIndex = signal(0);
+  readonly selectedAnswer = signal<number | null>(null);
+  readonly answerChecked = signal(false);
+  readonly score = signal(0);
+  readonly quizFinished = signal(false);
 
-  activeQuestionIndex = 0;
-  selectedAnswer: number | null = null;
-  answerChecked = false;
-  score = 0;
-  quizFinished = false;
+  readonly material = computed(() => {
+    const name = this.materialName();
+    return name ? { name } : null;
+  });
+
+  readonly currentCard = computed(() => this.cards()[this.activeCardIndex()]);
+  readonly currentQuestion = computed(
+    () => this.questions()[this.activeQuestionIndex()],
+  );
+
+  readonly quizProgress = computed(() => {
+    const total = this.questions().length;
+    if (total === 0) return 0;
+    return ((this.activeQuestionIndex() + 1) / total) * 100;
+  });
+
+  readonly quizPercentage = computed(() => {
+    const total = this.questions().length;
+    if (total === 0) return 0;
+    return Math.round((this.score() / total) * 100);
+  });
+
+  readonly isQuizValid = computed(() => {
+    const list = this.questions();
+    return (
+      list.length > 0 &&
+      list.every(
+        question =>
+          question.question.trim().length > 0 &&
+          question.options.length >= 2 &&
+          question.correctAnswer >= 0 &&
+          question.correctAnswer < question.options.length,
+      )
+    );
+  });
 
   constructor(
     private route: ActivatedRoute,
     private materialApi: MaterialApiService,
-    private cdr: ChangeDetectorRef,
-    private location: Location
+    private location: Location,
   ) {}
 
   ngOnInit() {
-    const id = Number(
-      this.route.snapshot.paramMap.get('materialId')
-    );
-
-    if (!Number.isInteger(id) || id <= 0) {
-      this.materialError = 'Geçersiz PDF ID.';
-      this.isMaterialLoading = false;
-      return;
-    }
-
-    this.materialId = id;
-    this.material = { name: `PDF #${id}` };
-
-    this.loadStudyPack();
+    const raw = this.route.snapshot.paramMap.get('materialId');
+    const id = raw ? Number(raw) : NaN;
+    this.materialId.set(Number.isFinite(id) ? id : null);
+    void this.loadPack();
   }
 
   goBack() {
     this.location.back();
   }
 
-  async loadStudyPack() {
-    if (!this.materialId) return;
+  async loadPack() {
+    const id = this.materialId();
+    if (id === null) {
+      this.materialError.set('PDF ID bulunamadı.');
+      this.isLoading.set(false);
+      return;
+    }
 
-    this.isMaterialLoading = true;
-    this.materialError = '';
+    this.isLoading.set(true);
+    this.materialError.set('');
+    this.packStatus.set('Hazır paket aranıyor...');
 
     try {
-      // 1. Backend'den StudyPack oluştur.
-      const generated: GenerateResponse =
-        await this.materialApi.generateStudyPack(this.materialId);
+      let pack: StudyPackApiResponse;
 
-      this.studyPackId = generated.studyPackId;
-      this.isTruncated = generated.truncated;
-
-      if (!this.studyPackId) {
-        throw new Error('StudyPack ID alınamadı.');
+      try {
+        pack = await this.materialApi.getStudyPackByMaterial(id);
+        // Eski (kısa özet) paketleri yeni prompt ile yeniden üret.
+        if (pack.promptVersion !== 'v5') {
+          throw new Error('stale-pack');
+        }
+      } catch {
+        this.packStatus.set('Paket Gemini ile hazırlanıyor... Bu biraz sürebilir.');
+        const generated = await this.materialApi.generateStudyPack(id);
+        pack = await this.materialApi.getStudyPack(generated.studyPackId);
       }
 
-      // 2. Oluşturulan StudyPack'i getir.
-      const pack: StudyPackResponse =
-        await this.materialApi.getStudyPack(this.studyPackId);
-
-      // 3. Gerçek API verilerini HTML değişkenlerine aktar.
-      this.summary = pack.summary ?? '';
-
-      this.terms = (pack.terms ?? []).map(term => ({
-        title: term.word ?? '',
-        description: term.definition ?? ''
-      }));
-
-      this.cards = (pack.cards ?? []).map(card => ({
-        front: card.front ?? '',
-        back: card.back ?? ''
-      }));
-
-      this.questions = (pack.questions ?? []).map(question => ({
-        question: question.text ?? '',
-        options: question.choices ?? [],
-        correctAnswer: this.convertCorrectChoice(
-          question.correctChoice
-        ),
-        explanation: question.explanation ?? ''
-      }));
-
+      this.applyPack(pack);
+      this.packStatus.set('');
     } catch (error) {
-      console.error('StudyPack yükleme hatası:', error);
-
-      this.materialError =
+      console.error('Paket yükleme hatası:', error);
+      this.materialError.set(
         error instanceof Error
           ? error.message
-          : 'Çalışma paketi oluşturulamadı.';
+          : 'Çalışma paketi oluşturulamadı.',
+      );
+      this.packStatus.set('');
     } finally {
-      this.isMaterialLoading = false;
-      this.cdr.detectChanges();
+      this.isLoading.set(false);
     }
   }
 
-  // A, B, C, D değerlerini 0, 1, 2, 3 indekslerine çevirir.
-  private convertCorrectChoice(choice: string): number {
-    const index = ['A', 'B', 'C', 'D'].indexOf(
-      choice?.trim().toUpperCase()
+  private applyPack(pack: StudyPackApiResponse) {
+    this.materialName.set(`Malzeme #${pack.materialId}`);
+    this.summary.set(pack.summary);
+    this.terms.set(
+      pack.terms.map(t => ({
+        title: t.word,
+        description: t.definition,
+      })),
     );
-
-    return index;
-  }
-
-  get currentCard(): FlashCard | undefined {
-    return this.cards[this.activeCardIndex];
-  }
-
-  get currentQuestion(): QuizQuestion | undefined {
-    return this.questions[this.activeQuestionIndex];
-  }
-
-  get quizProgress(): number {
-    if (this.questions.length === 0) return 0;
-
-    return (
-      ((this.activeQuestionIndex + 1) / this.questions.length) * 100
+    this.cards.set(
+      pack.cards.map(c => ({
+        front: c.front,
+        back: c.back,
+      })),
     );
+    this.questions.set(
+      pack.questions.map(q => ({
+        question: q.text,
+        options: q.choices,
+        correctAnswer: this.choiceIndex(q.correctChoice),
+        explanation: q.explanation,
+      })),
+    );
+    this.restartCards();
+    this.restartQuiz();
   }
 
-  get quizPercentage(): number {
-    if (this.questions.length === 0) return 0;
-
-    return Math.round(
-      (this.score / this.questions.length) * 100
-    );
-  }
-
-  get isQuizValid(): boolean {
-    return (
-      this.questions.length > 0 &&
-      this.questions.every(question =>
-        question.question.trim().length > 0 &&
-        question.options.length >= 2 &&
-        question.correctAnswer >= 0 &&
-        question.correctAnswer < question.options.length
-      )
-    );
+  private choiceIndex(choice: string): number {
+    const map: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
+    return map[choice?.toUpperCase()] ?? 0;
   }
 
   flipCard() {
-    this.showCardBack = !this.showCardBack;
-    this.cdr.detectChanges();
+    this.showCardBack.update(v => !v);
   }
 
   reviewCard(known: boolean) {
-    if (!this.showCardBack || this.isFinished) return;
+    if (!this.showCardBack() || this.isFinished()) return;
 
-    if (known) {
-      this.knownCount++;
-    } else {
-      this.againCount++;
+    if (known) this.knownCount.update(v => v + 1);
+    else this.againCount.update(v => v + 1);
+
+    this.activeCardIndex.update(v => v + 1);
+    this.showCardBack.set(false);
+
+    if (this.activeCardIndex() >= this.cards().length) {
+      this.isFinished.set(true);
     }
-
-    this.activeCardIndex++;
-    this.showCardBack = false;
-
-    if (this.activeCardIndex >= this.cards.length) {
-      this.isFinished = true;
-    }
-
-    this.cdr.detectChanges();
   }
 
   restartCards() {
-    this.activeCardIndex = 0;
-    this.showCardBack = false;
-    this.knownCount = 0;
-    this.againCount = 0;
-    this.isFinished = false;
-    this.cdr.detectChanges();
+    this.activeCardIndex.set(0);
+    this.showCardBack.set(false);
+    this.knownCount.set(0);
+    this.againCount.set(0);
+    this.isFinished.set(false);
   }
 
   selectAnswer(index: number) {
-    if (this.answerChecked || this.quizFinished) return;
-
-    this.selectedAnswer = index;
-    this.cdr.detectChanges();
+    if (this.answerChecked() || this.quizFinished()) return;
+    this.selectedAnswer.set(index);
   }
 
   checkAnswer() {
-    if (
-      this.selectedAnswer === null ||
-      this.answerChecked
-    ) return;
-
-    this.answerChecked = true;
-
-    if (
-      this.selectedAnswer ===
-      this.currentQuestion?.correctAnswer
-    ) {
-      this.score++;
+    if (this.selectedAnswer() === null || this.answerChecked()) return;
+    this.answerChecked.set(true);
+    if (this.selectedAnswer() === this.currentQuestion()?.correctAnswer) {
+      this.score.update(v => v + 1);
     }
-
-    this.cdr.detectChanges();
   }
 
   nextQuestion() {
-    if (!this.answerChecked) return;
+    if (!this.answerChecked()) return;
 
-    if (
-      this.activeQuestionIndex <
-      this.questions.length - 1
-    ) {
-      this.activeQuestionIndex++;
-      this.selectedAnswer = null;
-      this.answerChecked = false;
+    if (this.activeQuestionIndex() < this.questions().length - 1) {
+      this.activeQuestionIndex.update(v => v + 1);
+      this.selectedAnswer.set(null);
+      this.answerChecked.set(false);
     } else {
-      this.quizFinished = true;
+      this.quizFinished.set(true);
     }
-
-    this.cdr.detectChanges();
   }
 
   restartQuiz() {
-    this.activeQuestionIndex = 0;
-    this.selectedAnswer = null;
-    this.answerChecked = false;
-    this.score = 0;
-    this.quizFinished = false;
-    this.cdr.detectChanges();
+    this.activeQuestionIndex.set(0);
+    this.selectedAnswer.set(null);
+    this.answerChecked.set(false);
+    this.score.set(0);
+    this.quizFinished.set(false);
   }
 }

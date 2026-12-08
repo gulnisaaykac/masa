@@ -17,7 +17,7 @@ public sealed class GeminiClient(
     IConfiguration configuration,
     IHostEnvironment env) : IStudyPackModel
 {
-    private const int MaxAttempts = 3;
+    private const int MaxAttempts = 6;
 
     public async Task<string> GenerateJsonAsync(
         string prompt,
@@ -39,7 +39,7 @@ public sealed class GeminiClient(
             throw new InvalidOperationException(
                 "Llm:ApiKey user-secrets içinde tanımlı değil.");
 
-        var model = configuration["Llm:Model"] ?? "gemini-3.8-flash";
+        var model = configuration["Llm:Model"] ?? "gemini-3.6-flash";
 
         var body = new JsonObject
         {

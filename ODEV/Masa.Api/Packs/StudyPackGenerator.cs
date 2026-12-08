@@ -93,6 +93,12 @@ public sealed class StudyPackGenerator(
                 var error = generation.Validation.Error
                     ?? "Paket doğrulanamadı.";
 
+                logger.LogWarning(
+                    "Paket doğrulanamadı. MaterialId: {MaterialId}, Error: {Error}, Attempts: {Attempts}",
+                    materialId,
+                    error,
+                    generation.Attempts.Count);
+
                 await SetStatus(
                     conn,
                     userId,

@@ -89,11 +89,8 @@ builder.Services.AddHttpClient<IStudyPackModel, GeminiClient>(client =>
     client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
     client.Timeout = StudyPackGenerator.Timeout + TimeSpan.FromSeconds(5);
 });
-builder.Services.AddHttpClient<IEmbeddingService, GeminiEmbeddingService>(client =>
-{
-    client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
-    client.Timeout = TimeSpan.FromSeconds(30);
-});
+// RAG için yerel vektör: Gemini embedding büyük PDF'de batch'te takılıp 180sn timeout yiyordu.
+builder.Services.AddSingleton<IEmbeddingService, LexicalEmbeddingService>();
 
 var app = builder.Build();
 

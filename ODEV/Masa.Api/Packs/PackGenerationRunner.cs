@@ -52,10 +52,10 @@ public sealed class PackGenerationRunner(
                     prompt,
                     attempts[^1].Validation.Error!);
 
-            var raw = await model.GenerateJsonAsync(
+            var raw = StripCodeFence(await model.GenerateJsonAsync(
                 currentPrompt,
                 schema,
-                cancellationToken);
+                cancellationToken));
 
             var balancedRaw = BalanceAnswerDistribution(raw);
             var validation = validator.Validate(balancedRaw);
@@ -70,6 +70,21 @@ public sealed class PackGenerationRunner(
         }
 
         return new PackGenerationResult(attempts);
+    }
+
+    private static string StripCodeFence(string raw)
+    {
+        var text = raw.Trim();
+        if (!text.StartsWith("```", StringComparison.Ordinal))
+            return text;
+
+        var firstNl = text.IndexOf('\n');
+        if (firstNl < 0) return text;
+
+        text = text[(firstNl + 1)..];
+        var end = text.LastIndexOf("```", StringComparison.Ordinal);
+        if (end >= 0) text = text[..end];
+        return text.Trim();
     }
 
     private static string BalanceAnswerDistribution(string raw)

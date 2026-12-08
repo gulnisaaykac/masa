@@ -34,20 +34,30 @@
       </div>
 
       <div class="form-group">
-        <label for="course">Dersini seç</label>
+        <label for="course">Dersini yaz veya seç</label>
 
-        <select
-          id="course"
-          [(ngModel)]="selectedCourseId"
-          (change)="loadMaterials()">
+        <div class="course-combobox">
+          <input
+            id="course"
+            type="text"
+            autocomplete="off"
+            placeholder="Örn. Veri Yapıları"
+            [(ngModel)]="courseQuery"
+            (input)="onCourseQueryChange()"
+            (focus)="showCourseList = true"
+            (blur)="onCourseBlur()"
+          />
 
-          <option [ngValue]="null">Ders seçiniz</option>
-
-          <option *ngFor="let course of courses" [ngValue]="course.id">
-            {{ course.name }}
-          </option>
-
-        </select>
+          <ul
+            class="course-suggestions"
+            *ngIf="showCourseList && filteredCourses.length > 0">
+            <li
+              *ngFor="let course of filteredCourses"
+              (mousedown)="pickCourse(course)">
+              {{ course.name }}
+            </li>
+          </ul>
+        </div>
       </div>
 
       <div class="file-area">
@@ -103,10 +113,6 @@
       <div class="error-message" *ngIf="errorMessage">
         {{ errorMessage }}
       </div>
-
-      <div class="error-message" *ngIf="!isLoading && courses.length === 0">
-  Henüz ders eklemediniz. Önce Derslerim sayfasından ders ekleyin.
-</div>
 
       <button
         class="upload-button"
@@ -191,8 +197,8 @@
 
     <div class="materials-empty" *ngIf="selectedCourseId === null">
       <span class="empty-icon">▤</span>
-      <strong>Önce bir ders seç</strong>
-      <p>Yüklediğin PDF'leri görmek için yukarıdan dersini seç.</p>
+      <strong>Önce bir ders yaz veya seç</strong>
+      <p>Yüklediğin PDF'leri görmek için yukarıdan dersini yaz veya listeden seç.</p>
     </div>
 
     <div
@@ -213,7 +219,7 @@
 
         <div class="material-info">
           <strong>{{ material.fileName }}</strong>
-          <span>Ders materyali</span>
+          <span>{{ material.status }} · {{ material.pageCount }} sayfa</span>
         </div>
 
         <div class="material-actions">
@@ -225,7 +231,13 @@
             Çalışma Paketi <span>→</span>
           </button>
 
-
+          <button
+            type="button"
+            class="delete-button"
+            (click)="deleteMaterial(material)"
+            title="PDF'yi sil">
+            ×
+          </button>
 
         </div>
 

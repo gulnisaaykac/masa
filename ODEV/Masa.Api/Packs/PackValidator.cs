@@ -17,7 +17,7 @@ public sealed record PackValidationResult(ValidPack? Pack, string? Error)
 /// </summary>
 public sealed class PackValidator
 {
-    public const int SummaryMaxLength = 1200;
+    public const int SummaryMaxLength = 4000;
     public const int TermsMin = 5, TermsMax = 8;
     public const int CardCount = 10, QuestionCount = 10;
 

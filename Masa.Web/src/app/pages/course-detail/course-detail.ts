@@ -1,10 +1,9 @@
-
-import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-
-import { Course } from '../../models/course';
+import { CourseStateService } from '../../services/course-state';
 import { CourseService } from '../../services/course';
-import { MaterialApiService } from '../../services/material-api';
+import { MaterialApiService, MaterialApiItem } from '../../services/material-api';
+import { Course } from '../../models/course';
 
 @Component({
   selector: 'app-course-detail',
@@ -16,131 +15,98 @@ import { MaterialApiService } from '../../services/material-api';
 export class CourseDetail implements OnInit {
   course: Course | undefined;
 
-  materials = signal<any[]>([]);
+  materials = signal<MaterialApiItem[]>([]);
   selectedFile: File | null = null;
-
   errorMessage = '';
   isLoading = false;
-
-  readonly maxFileSize = 20 * 1024 * 1024;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
+    private courseState: CourseStateService,
     private courseService: CourseService,
     private materialApi: MaterialApiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {}
 
   async ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (!id || !Number.isFinite(id)) {
-      this.errorMessage = 'Geçersiz ders numarası.';
-      return;
-    }
-
     try {
       const courses = await this.courseService.getCourses();
-
-      this.course = courses.find(
-        course => Number(course.id) === id
-      );
-
-      if (!this.course) {
-        this.errorMessage = 'Ders bulunamadı.';
-        return;
-      }
-
-      await this.loadMaterials();
-
-    } catch (error) {
-      this.errorMessage =
-        error instanceof Error ? error.message : 'Ders yüklenemedi.';
-    } finally {
-      this.cdr.detectChanges();
+      this.courseState.setCourses(courses);
+    } catch {
+      // Yerel cache kullanılabilir.
     }
+
+    this.course = this.courseState
+      .getAllCourses()
+      .find(course => course.id === id);
+
+    if (this.course) {
+      await this.loadMaterials();
+    }
+
+    this.cdr.detectChanges();
   }
 
   async loadMaterials() {
     if (!this.course) return;
 
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+
     try {
-      const result = await this.materialApi.getMaterials(this.course.id);
+      const result = await this.materialApi.listByCourse(this.course.id);
       this.materials.set(result);
     } catch (error) {
+      console.error('Materyaller yüklenemedi:', error);
       this.errorMessage =
-        error instanceof Error ? error.message : 'Materyaller yüklenemedi.';
+        error instanceof Error
+          ? error.message
+          : 'Materyaller yüklenemedi. Giriş yapıp tekrar dene.';
     } finally {
+      this.isLoading = false;
       this.cdr.detectChanges();
     }
   }
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-
+    this.selectedFile = input.files?.[0] ?? null;
     this.errorMessage = '';
-    this.selectedFile = null;
-
-    if (!file) return;
-
-    const isPdf =
-      file.type === 'application/pdf' ||
-      file.name.toLowerCase().endsWith('.pdf');
-
-    if (!isPdf) {
-      this.errorMessage = 'Lütfen yalnızca PDF dosyası seçin.';
-      input.value = '';
-      return;
-    }
-
-    if (file.size > this.maxFileSize) {
-      this.errorMessage = 'PDF dosyası 20 MB boyutunu aşamaz.';
-      input.value = '';
-      return;
-    }
-
-    this.selectedFile = file;
+    this.cdr.detectChanges();
   }
 
   async addMaterial() {
-    if (!this.course || !this.selectedFile || this.isLoading) return;
+    if (!this.course || !this.selectedFile) return;
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.cdr.detectChanges();
 
     try {
-      const material = await this.materialApi.uploadMaterial(
-        this.course.id,
-        this.selectedFile
-      );
-
-      // Backend'in döndürdüğü gerçek materyal ID'si.
-      const materialId = Number(material?.id);
-
-      if (!Number.isFinite(materialId) || materialId <= 0) {
-        throw new Error('Yükleme yanıtında geçerli materyal ID bulunamadı.');
-      }
-
+      await this.materialApi.uploadMaterial(this.course.id, this.selectedFile);
       this.selectedFile = null;
-
-      const input = document.getElementById(
-        'materialFile'
-      ) as HTMLInputElement | null;
-
-      if (input) {
-        input.value = '';
-      }
-
-      await this.router.navigate(['/pack', materialId]);
-
+      await this.loadMaterials();
     } catch (error) {
+      console.error('Materyal kaydedilemedi:', error);
       this.errorMessage =
-        error instanceof Error ? error.message : 'PDF yüklenemedi.';
+        error instanceof Error ? error.message : 'Dosya kaydedilemedi.';
+      alert(this.errorMessage);
     } finally {
       this.isLoading = false;
       this.cdr.detectChanges();
     }
+  }
+
+  async deleteMaterial(_id: number) {
+    this.errorMessage = 'PDF silme API tarafında henüz yok.';
+    this.cdr.detectChanges();
+  }
+
+  openPack(material: MaterialApiItem) {
+    void this.router.navigate(['/pack', material.id]);
   }
 }

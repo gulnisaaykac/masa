@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -26,7 +26,8 @@ export class Register {
 
   constructor(
     private router: Router,
-    private authService: AuthService
+    private auth: AuthService,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   async onRegister() {
@@ -35,35 +36,39 @@ export class Register {
 
     if (!this.fullName.trim() || !this.email.trim() || !this.password) {
       this.errorMessage = 'Lütfen gerekli alanları doldurun.';
+      this.cdr.detectChanges();
       return;
     }
 
     if (this.password.length < 6) {
       this.errorMessage = 'Şifre en az 6 karakter olmalıdır.';
+      this.cdr.detectChanges();
       return;
     }
 
     if (this.password !== this.confirmPassword) {
       this.errorMessage = 'Şifreler birbiriyle eşleşmiyor.';
+      this.cdr.detectChanges();
       return;
     }
 
     this.isLoading = true;
+    this.cdr.detectChanges();
 
     try {
-      await this.authService.register(
+      await this.auth.register(
         this.fullName.trim(),
         this.email.trim(),
-        this.password
+        this.password,
       );
 
       this.successMessage =
-        'Hesabınız başarıyla oluşturuldu! Giriş ekranına yönlendiriliyorsunuz.';
+        'Hesabınız oluşturuldu. Ana sayfaya yönlendiriliyorsunuz.';
+      this.cdr.detectChanges();
 
       setTimeout(() => {
-        this.router.navigate(['/login']);
-      }, 2000);
-
+        void this.router.navigate(['/today']);
+      }, 800);
     } catch (error) {
       this.errorMessage =
         error instanceof Error
@@ -71,6 +76,7 @@ export class Register {
           : 'Kayıt sırasında bir hata oluştu.';
     } finally {
       this.isLoading = false;
+      this.cdr.detectChanges();
     }
   }
 }

@@ -1,9 +1,8 @@
-
 import { Injectable } from '@angular/core';
 import { Course } from '../models/course';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CourseService {
   private readonly apiUrl = 'http://localhost:5080/api/courses';
@@ -11,78 +10,70 @@ export class CourseService {
   private getHeaders(): HeadersInit {
     const token = sessionStorage.getItem('token');
 
-    if (!token) {
+    if (!token || token === 'masa-demo-token') {
       throw new Error('Oturum bulunamadı. Lütfen tekrar giriş yapın.');
     }
 
     return {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`
+      Authorization: `Bearer ${token}`,
     };
   }
 
-  async getCourses(): Promise<Course[]> {
-    const response = await fetch(this.apiUrl, {
-      method: 'GET',
-      headers: this.getHeaders()
-    });
+  private async request<T>(
+    input: RequestInfo,
+    init?: RequestInit,
+  ): Promise<T> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
 
-    if (!response.ok) {
-      throw new Error('Dersler alınamadı.');
+    try {
+      const response = await fetch(input, {
+        ...init,
+        signal: controller.signal,
+      });
+
+      const text = await response.text();
+
+      if (!response.ok) {
+        throw new Error(
+          text || `İstek başarısız (${response.status}).`,
+        );
+      }
+
+      return text ? (JSON.parse(text) as T) : (undefined as T);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error(
+          'Sunucu 15 saniye içinde yanıt vermedi. API çalışıyor mu bak.',
+        );
+      }
+
+      throw error;
+    } finally {
+      clearTimeout(timeout);
     }
-
-    return response.json();
   }
 
- async createCourse(
-  name: string,
-  code: string,
-  color: string
-): Promise<Course> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  getCourses(): Promise<Course[]> {
+    return this.request<Course[]>(this.apiUrl, {
+      method: 'GET',
+      headers: this.getHeaders(),
+    });
+  }
 
-  try {
-    const response = await fetch(this.apiUrl, {
+  createCourse(name: string, code: string, color: string): Promise<Course> {
+    return this.request<Course>(this.apiUrl, {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ name, code, color }),
-      signal: controller.signal
     });
-
-    const responseText = await response.text();
-
-    if (!response.ok) {
-      throw new Error(
-        `Ders oluşturulamadı. HTTP ${response.status}: ${responseText}`
-      );
-    }
-
-    if (!responseText) {
-      throw new Error('Sunucu boş cevap döndürdü.');
-    }
-
-    return JSON.parse(responseText) as Course;
-
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error('Sunucu 15 saniye içinde cevap vermedi.');
-    }
-
-    throw error;
-  } finally {
-    clearTimeout(timeout);
   }
-}
 
   async deleteCourse(id: number): Promise<void> {
-    const response = await fetch(`${this.apiUrl}/${id}`, {
+    await this.request<void>(`${this.apiUrl}/${id}`, {
       method: 'DELETE',
-      headers: this.getHeaders()
+      headers: this.getHeaders(),
     });
-
-    if (!response.ok) {
-      throw new Error('Ders silinemedi.');
-    }
   }
 }

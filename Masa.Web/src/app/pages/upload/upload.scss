@@ -147,24 +147,55 @@
     font-weight: 650;
     margin-bottom: 10px;
   }
+}
 
-  select {
-    width: 100%;
-    height: 48px;
-    padding: 0 14px;
-    border: 1px solid #E1DED7;
-    border-radius: 10px;
-    background: #FDFCF9;
-    color: #172B43;
-    font-size: 13px;
-    outline: none;
-    cursor: pointer;
-    transition: 0.2s;
+.course-combobox {
+  position: relative;
+}
 
-    &:focus {
-      border-color: #D99A45;
-      box-shadow: 0 0 0 3px rgba(217, 154, 69, 0.12);
-    }
+.course-combobox input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #E1DED7;
+  border-radius: 10px;
+  background: #FDFCF9;
+  color: #172B43;
+  font-size: 13px;
+  outline: none;
+  transition: 0.2s;
+
+  &:focus {
+    border-color: #D99A45;
+    box-shadow: 0 0 0 3px rgba(217, 154, 69, 0.12);
+  }
+}
+
+.course-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: #FFFFFF;
+  border: 1px solid #E1DED7;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(23, 43, 67, 0.08);
+  max-height: 220px;
+  overflow: auto;
+}
+
+.course-suggestions li {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #172B43;
+  cursor: pointer;
+
+  &:hover {
+    background: #F9EEDC;
   }
 }
 

@@ -2,7 +2,7 @@
   "type": "object",
   "required": ["summary", "terms", "cards", "questions", "dates"],
   "properties": {
-    "summary": { "type": "string", "maxLength": 1200 },
+    "summary": { "type": "string", "minLength": 600, "maxLength": 4000 },
     "terms": {
       "type": "array", "minItems": 5, "maxItems": 8,
       "items": { "type": "object", "required": ["word", "definition"],

@@ -62,7 +62,31 @@ public sealed record PackResponse(
 public sealed class PacksController(SqlConnectionFactory db) : ControllerBase
 {
     [HttpGet("{id:int}")]
-    public async Task<PackResponse> Get(int id)
+    public Task<PackResponse> Get(int id) => LoadPackAsync(id);
+
+    [HttpGet("by-material/{materialId:int}")]
+    public async Task<PackResponse> GetByMaterial(int materialId)
+    {
+        using var conn = db.Create();
+        var packId = await conn.QuerySingleOrDefaultAsync<int?>(
+            """
+            SELECT TOP (1) p.Id
+            FROM dbo.StudyPacks p
+            INNER JOIN dbo.Materials m ON m.Id = p.MaterialId
+            INNER JOIN dbo.Courses c ON c.Id = m.CourseId
+            WHERE p.MaterialId = @MaterialId
+              AND c.UserId = @UserId
+            ORDER BY p.Id DESC
+            """,
+            new { MaterialId = materialId, UserId = User.GetUserId() });
+
+        if (packId is null)
+            throw ApiException.NotFound("Paket bulunamadı.");
+
+        return await LoadPackAsync(packId.Value);
+    }
+
+    private async Task<PackResponse> LoadPackAsync(int id)
     {
         using var conn = db.Create();
         using var multi = await conn.QueryMultipleAsync(

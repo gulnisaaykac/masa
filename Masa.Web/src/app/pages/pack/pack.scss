@@ -132,6 +132,26 @@
 
 .error-message {
   color: #ffc3b8 !important;
+
+  p {
+    margin: 0 0 10px;
+  }
+}
+
+.retry-button {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
 }
 
 /* GENEL BÖLÜM */

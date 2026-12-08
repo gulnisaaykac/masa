@@ -1,12 +1,6 @@
 
 <div class="course-detail-page">
 
-  @if (errorMessage) {
-    <div class="error-message" role="alert">
-      {{ errorMessage }}
-    </div>
-  }
-
   @if (course) {
     <div class="detail-header">
 
@@ -19,8 +13,10 @@
 
         <div class="hero-content">
           <div class="hero-label">DERS ALANI</div>
+
           <h1>{{ course.name }}</h1>
           <span class="course-code">{{ course.code }}</span>
+
           <p>Bu derse ait çalışma materyallerini burada yönetebilirsin.</p>
         </div>
 
@@ -63,7 +59,7 @@
 
         <div class="upload-content">
           <h3>Yeni materyal ekle</h3>
-          <p>Bu derse ait PDF dosyanı seçebilirsin.</p>
+          <p>Bu derse ait PDF veya diğer dosyalarını seçebilirsin.</p>
 
           <label for="materialFile" class="file-label">
             <span>+</span>
@@ -73,7 +69,6 @@
           <input
             id="materialFile"
             type="file"
-            accept=".pdf,application/pdf"
             (change)="onFileSelected($event)"
           />
 
@@ -85,13 +80,8 @@
                 {{ selectedFile.name }}
               </span>
 
-              <button
-                type="button"
-                class="upload-btn"
-                [disabled]="isLoading"
-                (click)="addMaterial()"
-              >
-                {{ isLoading ? 'Yükleniyor...' : 'Dosyayı ekle →' }}
+              <button class="upload-btn" (click)="addMaterial()">
+                Dosyayı ekle →
               </button>
             </div>
           }
@@ -111,14 +101,38 @@
             <div class="material-item">
 
               <div class="material-info">
+
                 <div class="material-icon">
                   <span>PDF</span>
                 </div>
 
                 <div class="material-text">
                   <h4>{{ material.fileName }}</h4>
-                  <p>Ders materyali</p>
+                  <p>{{ material.status }} · {{ material.pageCount }} sayfa</p>
                 </div>
+
+              </div>
+
+              <div class="material-actions">
+                <button
+                  class="open-material-btn"
+                  (click)="openPack(material)"
+                >
+                  Çalışma Paketi <span>→</span>
+                </button>
+
+                <button
+                  class="delete-material-btn"
+                  (click)="deleteMaterial(material.id)"
+                  aria-label="Materyali sil"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="1.7" stroke-linecap="round"
+                       stroke-linejoin="round">
+                    <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14"/>
+                    <path d="M9 7V4h6v3"/>
+                  </svg>
+                </button>
               </div>
 
             </div>
@@ -144,8 +158,8 @@
       </div>
     </div>
 
- } @else if (errorMessage) {
-  <div class="empty-materials not-found">
+  } @else {
+    <div class="empty-materials not-found">
       <h2>Ders bulunamadı</h2>
       <p>Aradığın ders mevcut olmayabilir.</p>
       <a routerLink="/courses">Derslerime dön →</a>

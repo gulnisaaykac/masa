@@ -8,6 +8,7 @@ namespace Masa.Api.Packs;
 public sealed class RagService(IEmbeddingService embeddings)
 {
     private const int TopKPerCategory = 3;
+    private const int MaxContextChars = 18000;
 
     private static readonly string[] RetrievalQueries =
     [
@@ -100,13 +101,20 @@ public sealed class RagService(IEmbeddingService embeddings)
                      .OrderBy(x => x.Chunk.PageNumber)
                      .ThenBy(x => x.Chunk.Index))
         {
-            context.AppendLine(
-                $"[PDF Sayfa {item.Chunk.PageNumber}]");
+            var block =
+                $"[PDF Sayfa {item.Chunk.PageNumber}]\n{item.Chunk.Text}\n\n";
 
-            context.AppendLine(item.Chunk.Text);
-            context.AppendLine();
+            if (context.Length + block.Length > MaxContextChars)
+                break;
+
+            context.Append(block);
         }
 
-        return context.ToString().Trim();
+        var contextText = context.ToString().Trim();
+        if (contextText.Length == 0)
+            throw new InvalidOperationException(
+                "RAG için kullanılabilir metin bulunamadı.");
+
+        return contextText;
     }
 }

@@ -1,8 +1,9 @@
-
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
+import { CourseService } from '../../services/course';
+import { CourseStateService } from '../../services/course-state';
 
 @Component({
   selector: 'app-login',
@@ -24,7 +25,10 @@ export class Login {
 
   constructor(
     private router: Router,
-    private authService: AuthService
+    private auth: AuthService,
+    private courseService: CourseService,
+    private courseState: CourseStateService,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   async onLogin() {
@@ -32,25 +36,32 @@ export class Login {
 
     if (!this.email.trim() || !this.password.trim()) {
       this.errorMessage = 'E-posta ve şifre alanlarını doldurun.';
+      this.cdr.detectChanges();
       return;
     }
 
     this.isLoading = true;
+    this.cdr.detectChanges();
 
     try {
-      await this.authService.login(
-        this.email.trim(),
-        this.password
-      );
+      await this.auth.login(this.email.trim(), this.password.trim());
+
+      try {
+        const courses = await this.courseService.getCourses();
+        this.courseState.setCourses(courses);
+      } catch {
+        // Ders listesi sonra yüklenebilir; giriş engellenmesin.
+      }
 
       await this.router.navigate(['/today']);
     } catch (error) {
       this.errorMessage =
         error instanceof Error
           ? error.message
-          : 'Giriş başarısız. Lütfen tekrar deneyin.';
+          : 'Giriş yapılamadı. Bilgilerini kontrol et.';
     } finally {
       this.isLoading = false;
+      this.cdr.detectChanges();
     }
   }
 
@@ -64,7 +75,6 @@ export class Login {
   closeForgotPassword() {
     this.forgotMode = false;
     this.resetMessage = '';
-    this.errorMessage = '';
   }
 
   sendResetLink() {
